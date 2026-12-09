@@ -1,0 +1,2276 @@
+actual,predicted,count
+Nocturne,Orianna,639
+Cassiopeia,Orianna,517
+Vi,Orianna,357
+Lee Sin,Orianna,255
+Jarvan IV,Orianna,247
+Nocturne,Varus,210
+Vi,Varus,209
+Syndra,Orianna,208
+Qiyana,Orianna,203
+Lucian,Orianna,186
+Cassiopeia,Varus,177
+Locke,Orianna,142
+Ezreal,Orianna,141
+Olaf,Orianna,134
+Caitlyn,Orianna,128
+Akali,Orianna,127
+Olaf,Varus,106
+Jayce,Orianna,106
+Poppy,Varus,106
+Rumble,Orianna,102
+Seraphine,Orianna,92
+Karma,Orianna,89
+Lulu,Orianna,87
+Syndra,Varus,86
+Lee Sin,Varus,85
+Kalista,Orianna,82
+Qiyana,Varus,82
+Nautilus,Orianna,80
+Ryze,Orianna,77
+Jarvan IV,Varus,71
+Akali,Varus,68
+Lucian,Varus,66
+Pantheon,Orianna,64
+Jayce,Varus,63
+Bard,Orianna,62
+Poppy,Orianna,59
+Caitlyn,Varus,54
+Renata Glasc,Varus,53
+Lulu,Nautilus,52
+Viktor,Orianna,52
+Renata Glasc,Orianna,51
+Naafiri,Orianna,49
+Orianna,Varus,47
+Wukong,Orianna,45
+Locke,Varus,44
+Rumble,Varus,44
+Seraphine,Nautilus,44
+Ezreal,Varus,42
+Nautilus,Varus,41
+Skarner,Orianna,41
+Bard,Varus,40
+Kalista,Varus,39
+Akali,Vayne,36
+Locke,Akali,36
+Vi,Jarvan IV,36
+Olaf,Akali,35
+Karma,Varus,35
+Caitlyn,Nautilus,34
+Olaf,Vayne,32
+Pantheon,Varus,32
+Lucian,Nautilus,31
+Galio,Akali,31
+Vi,Nocturne,31
+Orianna,Vayne,30
+Yunara,Orianna,29
+K'Sante,Akali,29
+K'Sante,Vayne,29
+Renekton,Vayne,29
+K'Sante,Orianna,28
+Bard,Nautilus,28
+Karma,Nautilus,28
+Gnar,Vayne,28
+Ryze,Varus,27
+Cassiopeia,Nocturne,27
+Ezreal,Nautilus,27
+Xin Zhao,Vayne,27
+Wukong,Vayne,25
+Seraphine,Varus,25
+Ambessa,Orianna,25
+Orianna,Akali,25
+Sylas,Orianna,25
+Ambessa,Vayne,24
+Sylas,Akali,24
+Lulu,Varus,24
+Syndra,Akali,24
+Nocturne,Jarvan IV,23
+Galio,Orianna,23
+Jhin,Nautilus,23
+Kalista,Nautilus,23
+Qiyana,Nocturne,22
+LeBlanc,Orianna,22
+Galio,Vayne,21
+Jarvan IV,Nocturne,21
+Ahri,Akali,21
+Zoe,Orianna,21
+Camille,Akali,21
+Naafiri,Varus,21
+K'Sante,Varus,21
+Caitlyn,Vayne,21
+Ryze,Akali,20
+Gnar,Akali,20
+Nautilus,Vayne,20
+Vladimir,Orianna,20
+Wukong,Varus,19
+Sylas,Vayne,19
+Ambessa,Akali,19
+Nautilus,Akali,19
+Viktor,Vayne,19
+Annie,Akali,19
+Taliyah,Orianna,19
+Viktor,Akali,18
+Renekton,Akali,18
+Draven,Varus,18
+Xayah,Nautilus,18
+Jayce,Akali,18
+Jayce,Vayne,18
+Syndra,Jarvan IV,18
+Jax,Vayne,17
+Zoe,Varus,17
+Olaf,Nautilus,17
+Syndra,Vayne,17
+Taliyah,Akali,17
+Orianna,Nocturne,17
+Jax,Akali,17
+Camille,Varus,17
+Aatrox,Orianna,16
+Anivia,Orianna,16
+Rumble,Akali,16
+Annie,Vayne,16
+Ahri,Vayne,16
+Orianna,Jarvan IV,16
+K'Sante,Nautilus,16
+Wukong,Akali,16
+Skarner,Naafiri,15
+Skarner,Akali,15
+Viktor,Varus,15
+Xin Zhao,Orianna,15
+Locke,Vayne,15
+Jarvan IV,Vayne,15
+Vi,Locke,15
+Jhin,Akali,15
+Bard,Vayne,15
+Skarner,Vayne,15
+Olaf,Nocturne,15
+LeBlanc,Akali,15
+Gnar,Orianna,14
+Twisted Fate,Vayne,14
+Cassiopeia,Karma,14
+Ezreal,Vayne,14
+Pantheon,Vayne,14
+Taliyah,Vayne,14
+Ashe,Orianna,14
+Lulu,Bard,14
+Naafiri,Akali,14
+Mordekaiser,Varus,14
+Draven,Orianna,14
+Tristana,Orianna,14
+Olaf,Jarvan IV,14
+Ambessa,Varus,14
+Camille,Orianna,14
+Skarner,Varus,14
+Trundle,Orianna,14
+Garen,Varus,14
+Trundle,Naafiri,13
+Olaf,Naafiri,13
+Seraphine,Bard,13
+Seraphine,Vayne,13
+Camille,Vayne,13
+Locke,Jarvan IV,13
+Zeri,Orianna,13
+Yone,Orianna,13
+Aurora,Akali,12
+Viego,Orianna,12
+Ryze,Nocturne,12
+Trundle,Vayne,12
+Maokai,Orianna,12
+Syndra,Nocturne,12
+Lulu,Vayne,12
+Jarvan IV,Akali,12
+Lucian,Nocturne,12
+Jarvan IV,Naafiri,12
+Akali,Jarvan IV,12
+Alistar,Nautilus,12
+Anivia,Vayne,11
+Akali,Naafiri,11
+Naafiri,Vayne,11
+Lulu,Akali,11
+Anivia,Nautilus,11
+Kalista,Nocturne,11
+Varus,Orianna,11
+Ziggs,Orianna,11
+Jax,Orianna,11
+Nunu & Willump,Varus,11
+Lucian,Jarvan IV,11
+Qiyana,Jarvan IV,11
+Seraphine,Akali,11
+Irelia,Orianna,11
+Rumble,Vayne,11
+Shyvana,Orianna,11
+Rakan,Nautilus,11
+Lee Sin,Jarvan IV,11
+Pantheon,Naafiri,11
+Zac,Orianna,11
+Lee Sin,Nocturne,11
+Caitlyn,Akali,11
+Caitlyn,Jarvan IV,11
+Ezreal,Jarvan IV,10
+Pantheon,Akali,10
+Renekton,Naafiri,10
+Syndra,Nautilus,10
+Kai'Sa,Nautilus,10
+Gwen,Orianna,10
+Shyvana,Varus,10
+Cho'Gath,Orianna,10
+Olaf,Gnar,10
+Xin Zhao,Naafiri,10
+Gnar,Varus,10
+Wukong,Naafiri,10
+Lulu,Ezreal,10
+Nautilus,Gnar,10
+Wukong,Gnar,10
+Yunara,Varus,10
+Trundle,Nautilus,10
+Karma,Bard,10
+Locke,Nocturne,10
+Trundle,Akali,10
+Galio,Nautilus,9
+Aphelios,Orianna,9
+Xin Zhao,Gnar,9
+Nautilus,Bard,9
+Viktor,Nocturne,9
+Lucian,Bard,9
+Bard,Nocturne,9
+Orianna,Sion,9
+Milio,Nautilus,9
+Lucian,Karma,9
+Seraphine,Nocturne,9
+Caitlyn,Bard,9
+Xin Zhao,Varus,9
+Ahri,Orianna,9
+Jhin,Bard,9
+Sivir,Orianna,9
+Poppy,Vayne,9
+Sivir,Vayne,9
+Karma,Vayne,9
+Poppy,Nautilus,9
+Neeko,Akali,9
+Lulu,Jarvan IV,9
+Cho'Gath,Vayne,9
+Lucian,Renekton,9
+Xin Zhao,Akali,9
+Zaahen,Orianna,9
+Ryze,Jarvan IV,9
+Kalista,Bard,9
+Jayce,Nautilus,9
+Qiyana,Vayne,9
+Locke,Ahri,9
+Karma,Poppy,8
+Lee Sin,Naafiri,8
+Riven,Varus,8
+Renata Glasc,Nautilus,8
+Pantheon,Gnar,8
+Akali,Nocturne,8
+Cassiopeia,Vayne,8
+Yunara,Nautilus,8
+Orianna,Gnar,8
+Qiyana,Naafiri,8
+Ezreal,Nocturne,8
+Poppy,Akali,8
+Pantheon,Nautilus,8
+Yone,Akali,8
+Renekton,Orianna,8
+LeBlanc,Vayne,8
+Lee Sin,Akali,8
+Jayce,Nocturne,8
+Yorick,Vayne,8
+Gnar,Naafiri,8
+Yorick,Akali,8
+Vi,Vayne,8
+Karma,Akali,8
+Viego,Varus,8
+Renekton,Gnar,8
+Neeko,Nautilus,8
+Vi,Akali,8
+Rumble,Nocturne,8
+Olaf,Ahri,8
+Ahri,Naafiri,8
+Ryze,Vayne,8
+Nautilus,Nocturne,8
+Alistar,Vayne,8
+Hecarim,Orianna,8
+Rell,Bard,7
+Galio,Varus,7
+Ezreal,Karma,7
+Rakan,Vayne,7
+Xayah,Orianna,7
+Rumble,Jarvan IV,7
+Hecarim,Varus,7
+Ambessa,Nautilus,7
+Viktor,Naafiri,7
+Jayce,Jarvan IV,7
+Trundle,Gnar,7
+Ezreal,Akali,7
+Nunu & Willump,Orianna,7
+Lee Sin,Wukong,7
+Jayce,Naafiri,7
+Karma,Nocturne,7
+Gnar,Nautilus,7
+Vayne,Orianna,7
+Naafiri,Nautilus,7
+Azir,Orianna,7
+Cho'Gath,Akali,7
+Vayne,Akali,7
+Varus,Vayne,7
+Ambessa,Naafiri,7
+Aatrox,Varus,7
+Alistar,Akali,7
+Poppy,Jarvan IV,7
+Nautilus,Neeko,7
+Pyke,Orianna,7
+Mel,Orianna,7
+Ashe,Varus,7
+K'Sante,Jarvan IV,7
+Caitlyn,Ezreal,7
+Anivia,Varus,7
+Dr. Mundo,Akali,7
+Akali,Nautilus,7
+Locke,Nautilus,7
+Orianna,Ahri,7
+Annie,Orianna,7
+Caitlyn,Naafiri,7
+Sivir,Akali,7
+Fiora,Akali,7
+Orianna,Naafiri,7
+Jhin,Vayne,7
+Galio,Naafiri,7
+Lucian,Vayne,7
+Varus,Nautilus,6
+Bard,Akali,6
+Sivir,Nautilus,6
+Pantheon,Jarvan IV,6
+Sion,Orianna,6
+Renekton,Gwen,6
+Ekko,Orianna,6
+Qiyana,Akali,6
+Xin Zhao,Jayce,6
+Zeri,Varus,6
+Karma,Gnar,6
+Lulu,Caitlyn,6
+Lee Sin,Vayne,6
+Xayah,Bard,6
+Vi,Jayce,6
+Leona,Akali,6
+Ziggs,Nautilus,6
+Anivia,Gnar,6
+Akali,Sion,6
+Jarvan IV,Karma,6
+Ahri,Nautilus,6
+Ziggs,Varus,6
+Akali,Jayce,6
+Vi,Naafiri,6
+Neeko,Orianna,6
+Gangplank,Orianna,6
+Twisted Fate,Akali,6
+Leona,Vayne,6
+Zac,Varus,6
+Alistar,Neeko,6
+Ahri,Varus,6
+Naafiri,Jarvan IV,6
+Jhin,Orianna,6
+Jhin,Poppy,6
+Jhin,Sion,6
+Syndra,Ahri,6
+Nautilus,Poppy,6
+Xayah,Vayne,6
+Kai'Sa,Akali,6
+Tristana,Varus,6
+Taliyah,Nautilus,6
+Naafiri,Gnar,6
+Hwei,Orianna,6
+Orianna,Jayce,6
+Wukong,Nautilus,6
+Xin Zhao,Nocturne,6
+Renata Glasc,Bard,6
+Seraphine,Poppy,6
+Viktor,Jarvan IV,6
+Nocturne,Karma,6
+Galio,Gwen,6
+Varus,Jarvan IV,6
+Cassiopeia,Jarvan IV,6
+Heimerdinger,Varus,6
+Jhin,Ezreal,6
+Ivern,Orianna,6
+Syndra,Gnar,6
+Trundle,Varus,6
+Cassiopeia,Akali,6
+Bard,Jarvan IV,6
+Syndra,Karma,6
+Lee Sin,Gnar,6
+Anivia,Akali,6
+Naafiri,Jayce,6
+Dr. Mundo,Vayne,5
+Pyke,Vayne,5
+Galio,Gnar,5
+Seraphine,Caitlyn,5
+Seraphine,Ezreal,5
+Galio,Ahri,5
+Ryze,Ahri,5
+Sivir,Bard,5
+Ahri,Aurora,5
+Sejuani,Vayne,5
+Renekton,Ahri,5
+Shyvana,Akali,5
+Shen,Vayne,5
+Rumble,Naafiri,5
+Gwen,Vayne,5
+Ezreal,Gnar,5
+Shen,Akali,5
+Graves,Orianna,5
+Ekko,Varus,5
+Ryze,Nautilus,5
+Rumble,Sion,5
+Ezreal,Renekton,5
+Elise,Orianna,5
+Lucian,Ezreal,5
+Akali,Gnar,5
+Fiora,Vayne,5
+Qiyana,Locke,5
+Gwen,Akali,5
+Ezreal,Poppy,5
+Neeko,Ezreal,5
+Xayah,Akali,5
+Orianna,Nautilus,5
+Aurora,Orianna,5
+Camille,Ahri,5
+Orianna,Renekton,5
+Vi,Karma,5
+Camille,Gnar,5
+Lulu,Renekton,5
+Anivia,Nocturne,5
+Jhin,Naafiri,5
+Camille,Nautilus,5
+Kennen,Vayne,5
+Syndra,Naafiri,5
+Nautilus,Renekton,5
+Lee Sin,Karma,5
+Viktor,Ahri,5
+Lulu,Ziggs,5
+Ambessa,Sion,5
+Kai'Sa,Gnar,5
+Miss Fortune,Akali,5
+Xin Zhao,Ahri,5
+Milio,Orianna,5
+K'Sante,Naafiri,5
+Ambessa,Gnar,5
+Bard,Gnar,5
+Xin Zhao,Wukong,5
+Xayah,Caitlyn,5
+Tristana,Akali,5
+Vayne,Gnar,5
+Neeko,Vayne,5
+Olaf,Xin Zhao,5
+Xin Zhao,Nautilus,5
+Gnar,Wukong,5
+Orianna,Locke,5
+Xin Zhao,Vi,5
+Olaf,Sion,5
+Lee Sin,Xin Zhao,5
+Jayce,Gnar,5
+Swain,Varus,5
+Poppy,Bard,5
+Jayce,Ahri,5
+Poppy,Naafiri,5
+Skarner,Vi,5
+Vladimir,Varus,5
+Cho'Gath,Naafiri,5
+Skarner,Sion,5
+Jax,Varus,5
+Skarner,Nocturne,5
+Skarner,Nautilus,5
+Nautilus,Lulu,5
+Skarner,Jayce,5
+Skarner,Gnar,5
+Kai'Sa,Bard,5
+Yunara,Jarvan IV,5
+Nautilus,Jarvan IV,5
+Nasus,Orianna,5
+Cassiopeia,Locke,5
+Lee Sin,Nautilus,5
+Alistar,Bard,5
+Ashe,Nautilus,5
+Karma,Neeko,5
+Viktor,Nautilus,5
+Akshan,Orianna,5
+Pantheon,Nocturne,5
+Wukong,Nocturne,5
+Wukong,Jayce,5
+Nautilus,Caitlyn,5
+Jayce,Renekton,5
+Nautilus,Lucian,4
+Kled,Akali,4
+Gnar,Xin Zhao,4
+Locke,Naafiri,4
+Kai'Sa,Orianna,4
+Renekton,Nocturne,4
+Nocturne,Rumble,4
+Kennen,Akali,4
+Nautilus,Ezreal,4
+Kai'Sa,Renekton,4
+Renekton,Kai'Sa,4
+Nautilus,Naafiri,4
+Kalista,Akali,4
+Gwen,Nautilus,4
+Kalista,Ezreal,4
+Naafiri,Wukong,4
+Gwen,Nocturne,4
+Nautilus,Ryze,4
+Ornn,Nautilus,4
+Ornn,Orianna,4
+Leona,Orianna,4
+Jhin,Gnar,4
+Rakan,Bard,4
+Jarvan IV,Bard,4
+Qiyana,Wukong,4
+Jhin,Ahri,4
+Lulu,Poppy,4
+Maokai,Naafiri,4
+Lucian,Poppy,4
+Pantheon,Wukong,4
+Jayce,Karma,4
+Jarvan IV,Nautilus,4
+Jayce,Gwen,4
+Jarvan IV,Rumble,4
+Jax,Poppy,4
+Jax,Nautilus,4
+Qiyana,Gnar,4
+Pyke,Nautilus,4
+Lulu,Naafiri,4
+Hecarim,Nocturne,4
+Olaf,Gwen,4
+K'Sante,Sion,4
+K'Sante,Nocturne,4
+Milio,Bard,4
+K'Sante,LeBlanc,4
+Olaf,Syndra,4
+Hwei,Akali,4
+Maokai,Vayne,4
+Ornn,Akali,4
+Olaf,Vi,4
+Renata Glasc,Akali,4
+Hwei,Vayne,4
+Lucian,Jayce,4
+Rell,Akali,4
+Maokai,Akali,4
+LeBlanc,Syndra,4
+Lucian,Locke,4
+Jhin,Neeko,4
+Irelia,Varus,4
+K'Sante,Gnar,4
+Vayne,Nautilus,4
+Vayne,Varus,4
+Azir,Akali,4
+Aurora,Vayne,4
+Vi,Nautilus,4
+Sivir,Gnar,4
+Draven,Nocturne,4
+Viktor,Jayce,4
+Annie,Syndra,4
+Seraphine,Jarvan IV,4
+Ezreal,Bard,4
+Wukong,Ambessa,4
+Wukong,Poppy,4
+Anivia,Naafiri,4
+Wukong,Xin Zhao,4
+Xayah,Renekton,4
+Xin Zhao,Lee Sin,4
+Xin Zhao,Sion,4
+Alistar,Kai'Sa,4
+Yone,Vayne,4
+Annie,Nocturne,4
+Camille,Sion,4
+Syndra,Sion,4
+Caitlyn,Yorick,4
+Cassiopeia,Ahri,4
+Caitlyn,Nocturne,4
+Cassiopeia,Nautilus,4
+Sylas,Varus,4
+Caitlyn,Lucian,4
+Cho'Gath,Gnar,4
+Tristana,Bard,4
+Corki,Nautilus,4
+Tristana,Nocturne,4
+Braum,Nautilus,4
+Cho'Gath,Nautilus,4
+Blitzcrank,Vayne,4
+Sylas,Gnar,4
+Sylas,Ahri,4
+Bard,Sivir,4
+Twisted Fate,Naafiri,4
+Twisted Fate,Orianna,4
+Skarner,Wukong,4
+Sylas,Naafiri,4
+Ziggs,Vayne,4
+Garen,Jarvan IV,4
+Zeri,Nautilus,4
+Gangplank,Varus,4
+Ryze,Karma,4
+Zaahen,Vayne,4
+Akali,Gwen,4
+Sejuani,Akali,4
+Akali,Xin Zhao,4
+Yorick,Orianna,4
+Yorick,Nautilus,4
+Sion,Gnar,4
+Lissandra,Akali,3
+Alistar,Ezreal,3
+Lucian,Ahri,3
+K'Sante,Vi,3
+Trundle,Wukong,3
+Olaf,Jayce,3
+Blitzcrank,Akali,3
+Trundle,Xin Zhao,3
+Lillia,Vayne,3
+Twisted Fate,Aurora,3
+Zoe,Vayne,3
+Twisted Fate,Gnar,3
+Olaf,Ambessa,3
+Locke,Viktor,3
+Bard,Poppy,3
+Bard,Lucian,3
+Lee Sin,Renekton,3
+Lucian,Lulu,3
+Bard,Karma,3
+Varus,Akali,3
+Nocturne,Ryze,3
+Bard,Gwen,3
+Kai'Sa,Sylas,3
+Kai'Sa,Vayne,3
+Nocturne,Jayce,3
+Kai'Sa,Ziggs,3
+Zoe,Nocturne,3
+Syndra,Ryze,3
+Locke,Aurora,3
+Camille,Bard,3
+Locke,Gwen,3
+Locke,Gnar,3
+Caitlyn,Sivir,3
+Taliyah,Varus,3
+Caitlyn,Rakan,3
+Caitlyn,Poppy,3
+Ahri,Jayce,3
+Orianna,Bard,3
+Orianna,Aurora,3
+Locke,Karma,3
+Ahri,Gwen,3
+Vayne,Caitlyn,3
+Ahri,Gnar,3
+K'Sante,Ahri,3
+Caitlyn,Locke,3
+Olaf,Yorick,3
+K'Sante,Bard,3
+K'Sante,Caitlyn,3
+Caitlyn,Karma,3
+Ziggs,Akali,3
+Ziggs,Bard,3
+Locke,Syndra,3
+Aatrox,Vayne,3
+Olaf,Poppy,3
+Braum,Orianna,3
+Trundle,Jayce,3
+Caitlyn,Lulu,3
+Annie,Nautilus,3
+Akali,Poppy,3
+Annie,Naafiri,3
+Kassadin,Orianna,3
+Akali,Ryze,3
+Wukong,Bard,3
+Anivia,Ziggs,3
+Nasus,Varus,3
+Wukong,Neeko,3
+Yunara,Akali,3
+Kha'Zix,Akali,3
+Wukong,Sion,3
+Malphite,Nautilus,3
+Lulu,Karma,3
+Kalista,Caitlyn,3
+Xayah,Poppy,3
+LeBlanc,Varus,3
+Mordekaiser,Orianna,3
+Miss Fortune,Vayne,3
+Miss Fortune,Orianna,3
+LeBlanc,Ahri,3
+Ambessa,Caitlyn,3
+Yorick,Sion,3
+Akshan,Varus,3
+LeBlanc,Naafiri,3
+LeBlanc,Nautilus,3
+Yasuo,Vayne,3
+Alistar,Renekton,3
+Malphite,Vayne,3
+Anivia,Ambessa,3
+Zeri,Akali,3
+Nidalee,Varus,3
+Nidalee,Orianna,3
+Kalista,Jayce,3
+Kalista,Locke,3
+Yone,Naafiri,3
+Akali,Ahri,3
+Neeko,Poppy,3
+Vi,Ambessa,3
+Alistar,Lulu,3
+Vi,Gnar,3
+Kalista,Vayne,3
+Aurora,Nocturne,3
+Karma,Alistar,3
+Lulu,Gnar,3
+LeBlanc,Wukong,3
+Aurelion Sol,Varus,3
+Vi,Wukong,3
+Vi,Xin Zhao,3
+Karma,Locke,3
+Yunara,Vayne,3
+Viktor,Gnar,3
+Leona,Bard,3
+Viktor,LeBlanc,3
+Viktor,Sion,3
+Jhin,Lucian,3
+Yunara,Nocturne,3
+Karma,Renekton,3
+Karma,Sion,3
+Lucian,Ryze,3
+Seraphine,Lucian,3
+Rell,Nautilus,3
+Dr. Mundo,Jarvan IV,3
+Sivir,Poppy,3
+Rell,Neeko,3
+Jax,Jarvan IV,3
+Jax,Jayce,3
+Jax,Naafiri,3
+Seraphine,Gnar,3
+Skarner,Bard,3
+Jax,Neeko,3
+Sylas,Aurora,3
+Renata Glasc,Jayce,3
+Heimerdinger,Orianna,3
+Skarner,Xin Zhao,3
+Renata Glasc,Nocturne,3
+Galio,Nocturne,3
+Corki,Bard,3
+Poppy,Jayce,3
+Jayce,Annie,3
+Renata Glasc,Poppy,3
+Ryze,Naafiri,3
+Corki,Akali,3
+Ryze,Locke,3
+Renata Glasc,Jarvan IV,3
+Shen,Bard,3
+Rakan,Naafiri,3
+Seraphine,Ziggs,3
+Jarvan IV,Ambessa,3
+Rakan,Akali,3
+Seraphine,Yorick,3
+Qiyana,Xin Zhao,3
+Shyvana,Nautilus,3
+Riven,Orianna,3
+Ezreal,Jayce,3
+Ezreal,Caitlyn,3
+Jax,Ahri,3
+Qiyana,Nautilus,3
+Jarvan IV,Locke,3
+Sion,Ambessa,3
+Jarvan IV,Poppy,3
+Sion,Vayne,3
+Seraphine,Neeko,3
+Fiora,Varus,3
+Draven,Jarvan IV,3
+Draven,Akali,3
+Sivir,Lulu,3
+Irelia,Akali,3
+Jarvan IV,Xin Zhao,3
+Shyvana,Vayne,3
+Jhin,Caitlyn,3
+Syndra,Anivia,3
+Ryze,Gwen,3
+Cassiopeia,Vi,3
+Sylas,Jayce,3
+Sylas,Jarvan IV,3
+Ornn,Naafiri,3
+Renekton,Sion,3
+Gwen,Renekton,3
+Jhin,Kai'Sa,3
+Rumble,Ahri,3
+Renekton,Aurora,3
+Renekton,Wukong,3
+Sylas,Nautilus,3
+Garen,Orianna,3
+Gwen,Varus,3
+Cassiopeia,Aurora,3
+Rumble,Gnar,3
+Renekton,Nautilus,3
+Seraphine,Rumble,2
+Locke,Sion,2
+Mel,Nautilus,2
+Maokai,Varus,2
+Mel,Varus,2
+Locke,Poppy,2
+Xin Zhao,LeBlanc,2
+Rakan,Renekton,2
+Ryze,Aurora,2
+Seraphine,Renekton,2
+Rell,Ahri,2
+Maokai,Lee Sin,2
+Ahri,Ambessa,2
+Maokai,Gnar,2
+Renekton,Jayce,2
+Maokai,Bard,2
+Rell,Caitlyn,2
+Xin Zhao,Karma,2
+Xayah,Ezreal,2
+Xayah,Lucian,2
+Xayah,Neeko,2
+Rakan,Leona,2
+Naafiri,Bard,2
+Naafiri,Ambessa,2
+Xayah,Sivir,2
+Mordekaiser,Akali,2
+Rakan,Neeko,2
+Ahri,LeBlanc,2
+Miss Fortune,Poppy,2
+Milio,Varus,2
+Miss Fortune,Nautilus,2
+Xayah,Ziggs,2
+Locke,LeBlanc,2
+Milio,Vayne,2
+Rumble,Gwen,2
+Rakan,Orianna,2
+Xerath,Akali,2
+Renekton,Jarvan IV,2
+Rumble,Jayce,2
+Rumble,Yorick,2
+Xin Zhao,Ambessa,2
+Xin Zhao,K'Sante,2
+Rumble,Annie,2
+Renekton,Ambessa,2
+Zeri,Rell,2
+Lucian,Kai'Sa,2
+Zeri,Poppy,2
+Lulu,Nocturne,2
+Lulu,Neeko,2
+Yorick,Poppy,2
+Seraphine,Ambessa,2
+Sejuani,Naafiri,2
+Yorick,Wukong,2
+Lulu,Locke,2
+Ryze,Gnar,2
+Yone,Jayce,2
+Yunara,Bard,2
+Ryze,Jayce,2
+Ryze,Sion,2
+Zaahen,Wukong,2
+Ryze,Renekton,2
+Renata Glasc,Vayne,2
+Yunara,Sivir,2
+Zaahen,Gnar,2
+Yuumi,Bard,2
+Zaahen,Akali,2
+Yuumi,Rell,2
+Lucian,Sion,2
+Ryze,Viktor,2
+Locke,Yorick,2
+Yone,Ambessa,2
+Rell,Gnar,2
+Renekton,Ezreal,2
+Renekton,Bard,2
+Lucian,Akali,2
+Malphite,Bard,2
+Yone,K'Sante,2
+Lucian,Alistar,2
+Lux,Orianna,2
+Yone,Lee Sin,2
+Lulu,Yorick,2
+Renata Glasc,Ezreal,2
+Seraphine,Jayce,2
+Yone,Nautilus,2
+Rell,Rakan,2
+Lulu,Sivir,2
+Lulu,Sion,2
+Zyra,Orianna,2
+Lucian,Gnar,2
+Yone,Varus,2
+Rell,Sivir,2
+Rell,Varus,2
+Yorick,Kai'Sa,2
+Yorick,Neeko,2
+Aatrox,Ryze,2
+Tristana,Ryze,2
+Tristana,Vayne,2
+Sylas,Gwen,2
+Trundle,Nocturne,2
+Trundle,Poppy,2
+Pantheon,Viktor,2
+Trundle,Renekton,2
+Trundle,Taliyah,2
+Sylas,Bard,2
+Poppy,Ahri,2
+Sylas,Annie,2
+Sylas,Ambessa,2
+Poppy,Gnar,2
+Swain,Orianna,2
+Nautilus,Cassiopeia,2
+Olaf,Caitlyn,2
+Olaf,Aurora,2
+Poppy,Kai'Sa,2
+Twisted Fate,Viktor,2
+Udyr,Orianna,2
+Nocturne,Xin Zhao,2
+Nocturne,Vayne,2
+Skarner,Ryze,2
+Skarner,Lee Sin,2
+Poppy,Nocturne,2
+Varus,Bard,2
+Skarner,LeBlanc,2
+Varus,Gnar,2
+Nocturne,Nautilus,2
+Skarner,Kai'Sa,2
+Olaf,Ezreal,2
+Syndra,Locke,2
+Syndra,Pantheon,2
+Syndra,Rumble,2
+Syndra,LeBlanc,2
+Syndra,Wukong,2
+Taliyah,Ahri,2
+Taliyah,Jarvan IV,2
+Taliyah,Lee Sin,2
+Syndra,Jayce,2
+Taliyah,Leona,2
+Pantheon,Ambessa,2
+Taliyah,Nocturne,2
+Pantheon,Bard,2
+Syndra,Galio,2
+Pantheon,Sion,2
+Orianna,Anivia,2
+Sylas,Sivir,2
+Pantheon,Karma,2
+Pantheon,LeBlanc,2
+Sylas,Sion,2
+Sylas,Renekton,2
+Taric,Orianna,2
+Sylas,Rakan,2
+Sylas,Poppy,2
+Thresh,Gnar,2
+Thresh,Lulu,2
+Tristana,Gnar,2
+Tristana,Nautilus,2
+Tristana,Neeko,2
+Sylas,LeBlanc,2
+Sylas,Wukong,2
+Viktor,Ambessa,2
+Qiyana,Karma,2
+Viktor,Gwen,2
+Sion,Poppy,2
+Viktor,Karma,2
+Viktor,Ryze,2
+Sion,Nocturne,2
+Viktor,Wukong,2
+Sion,Akali,2
+Vladimir,Vayne,2
+Volibear,Naafiri,2
+Nautilus,Locke,2
+Shyvana,Nocturne,2
+Nautilus,Gwen,2
+Varus,Jayce,2
+Wukong,Jarvan IV,2
+Wukong,Lulu,2
+Nasus,Vayne,2
+Shen,Varus,2
+Shen,Neeko,2
+Nasus,Nocturne,2
+Nami,Akali,2
+Wukong,Renekton,2
+Shen,Nautilus,2
+Rakan,Caitlyn,2
+Naafiri,Syndra,2
+Naafiri,Sion,2
+Naafiri,Pantheon,2
+Rakan,Ezreal,2
+Naafiri,Nocturne,2
+Wukong,Aurora,2
+Skarner,Caitlyn,2
+Varus,Kai'Sa,2
+Varus,Neeko,2
+Nocturne,Ambessa,2
+Poppy,Rakan,2
+Nocturne,Akali,2
+Poppy,Sion,2
+Skarner,Ambessa,2
+Neeko,Yorick,2
+Vayne,Poppy,2
+Neeko,Varus,2
+Sivir,Rakan,2
+Neeko,Sion,2
+Neeko,Renekton,2
+Nautilus,Rell,2
+Neeko,Rell,2
+Pyke,Akali,2
+Neeko,Rakan,2
+Pyke,Neeko,2
+Sivir,Naafiri,2
+Vi,Cassiopeia,2
+Pyke,Varus,2
+Neeko,Bard,2
+Nautilus,Yorick,2
+Vi,Lee Sin,2
+Sivir,Lee Sin,2
+Vi,Ryze,2
+Nautilus,Sion,2
+Sivir,Ahri,2
+Viego,Akali,2
+Vayne,Syndra,2
+Gnar,Ahri,2
+Jinx,Akali,2
+Jinx,Lulu,2
+Kled,Orianna,2
+Gnar,Annie,2
+Aurora,Ambessa,2
+Cassiopeia,Jayce,2
+Kled,Naafiri,2
+Jinx,Orianna,2
+Ambessa,Ahri,2
+Gnar,Caitlyn,2
+Cassiopeia,Gnar,2
+Braum,Neeko,2
+Alistar,Caitlyn,2
+Cassiopeia,Caitlyn,2
+Kindred,Orianna,2
+Ivern,Akali,2
+Kha'Zix,Vayne,2
+Jinx,Varus,2
+Cassiopeia,Ambessa,2
+Ambessa,Gwen,2
+Ambessa,Jarvan IV,2
+Kha'Zix,Orianna,2
+Kha'Zix,Naafiri,2
+Gnar,Jayce,2
+Gnar,Kai'Sa,2
+Aurelion Sol,Orianna,2
+Ambessa,LeBlanc,2
+Aurora,Ahri,2
+Aurora,Renekton,2
+LeBlanc,Jarvan IV,2
+Cho'Gath,Karma,2
+LeBlanc,Gwen,2
+LeBlanc,Gnar,2
+Cho'Gath,Jarvan IV,2
+Galio,Poppy,2
+Galio,Renekton,2
+Alistar,Gnar,2
+Alistar,Gwen,2
+Galio,Sion,2
+Aurora,Naafiri,2
+Galio,Syndra,2
+LeBlanc,Bard,2
+Aurora,Gwen,2
+LeBlanc,Ambessa,2
+Alistar,Lucian,2
+Jhin,Varus,2
+Alistar,Orianna,2
+Alistar,Poppy,2
+Aurora,LeBlanc,2
+Jhin,Yorick,2
+Cassiopeia,Ryze,2
+Alistar,Rell,2
+Gangplank,Naafiri,2
+Kled,Varus,2
+Alistar,Sion,2
+Cassiopeia,Rumble,2
+Gangplank,Vayne,2
+Jarvan IV,Ahri,2
+Gwen,Gnar,2
+Hwei,Varus,2
+Annie,Ahri,2
+Kalista,Viktor,2
+Annie,Aurora,2
+Kai'Sa,Karma,2
+Annie,Gnar,2
+Kai'Sa,Naafiri,2
+Kalista,Renekton,2
+Gwen,Rakan,2
+Kalista,Poppy,2
+Aphelios,Nautilus,2
+Kalista,Lulu,2
+Kalista,Lucian,2
+Camille,Vi,2
+Aphelios,Lulu,2
+Kalista,Kai'Sa,2
+Annie,LeBlanc,2
+Kai'Sa,Neeko,2
+Caitlyn,Cassiopeia,2
+Kai'Sa,Poppy,2
+Annie,Poppy,2
+Hecarim,Vayne,2
+Aphelios,Gnar,2
+Annie,Sion,2
+Kalista,Ahri,2
+Annie,Viktor,2
+Caitlyn,Kai'Sa,2
+Caitlyn,Jayce,2
+Annie,Jayce,2
+Gnar,Lee Sin,2
+Irelia,Vayne,2
+Gnar,Nocturne,2
+K'Sante,Jayce,2
+K'Sante,Kai'Sa,2
+Ambessa,Poppy,2
+Gnar,Renekton,2
+Gnar,Sion,2
+Camille,Nocturne,2
+Ambessa,Viktor,2
+Ambessa,Wukong,2
+Katarina,Akali,2
+Braum,Syndra,2
+Ashe,Rakan,2
+Ashe,Akali,2
+Camille,LeBlanc,2
+Irelia,Jarvan IV,2
+Anivia,Aurora,2
+Ashe,Gnar,2
+Gragas,Nautilus,2
+Karma,Leona,2
+Camille,Ambessa,2
+Ashe,Ezreal,2
+Karma,Jarvan IV,2
+Ashe,Caitlyn,2
+Karma,Ezreal,2
+Anivia,Lulu,2
+Graves,Varus,2
+Gwen,Ahri,2
+K'Sante,Sivir,2
+Azir,Varus,2
+Darius,Varus,2
+Leona,Poppy,2
+Ahri,Syndra,2
+Jarvan IV,Wukong,2
+Leona,Nautilus,2
+Ezreal,Naafiri,2
+Jayce,Xin Zhao,2
+Leona,Lulu,2
+Leona,Kai'Sa,2
+Leona,Gwen,2
+LeBlanc,Aurora,2
+Lee Sin,Sylas,2
+Corki,Vayne,2
+Ahri,Vi,2
+Ezreal,Rell,2
+Corki,Sivir,2
+Ahri,Wukong,2
+Jarvan IV,Vi,2
+Ezreal,Sivir,2
+Jhin,Jayce,2
+Bard,Ziggs,2
+Jarvan IV,Trundle,2
+Lee Sin,Vi,2
+Akali,Annie,2
+Corki,Rakan,2
+Darius,Akali,2
+Draven,Sylas,2
+Zeri,Vayne,2
+Locke,Cassiopeia,2
+Jax,Xin Zhao,2
+Jayce,Anivia,2
+Bard,Naafiri,2
+Jax,Nocturne,2
+Bard,Jayce,2
+Bard,Neeko,2
+Bard,Caitlyn,2
+Jax,Gwen,2
+Ezreal,Ahri,2
+Leona,Renekton,2
+Dr. Mundo,Nautilus,2
+Ezreal,Kai'Sa,2
+Ahri,Neeko,2
+Lissandra,Ahri,2
+Jax,Bard,2
+Jayce,Poppy,2
+Jax,Aurora,2
+Jayce,Sion,2
+Bard,Renekton,2
+Lillia,Akali,2
+Ezreal,Lulu,2
+Ahri,Renekton,2
+Leona,Sion,2
+Lissandra,Naafiri,2
+Akali,Wukong,2
+Cho'Gath,Varus,2
+Akali,Kai'Sa,2
+Akali,Vi,2
+Corki,Ezreal,2
+Akali,Karma,2
+Bel'Veth,Orianna,2
+Akali,Lee Sin,2
+Fizz,Akali,2
+Akali,Syndra,2
+Blitzcrank,Orianna,2
+Jarvan IV,Caitlyn,2
+Jarvan IV,Jayce,2
+Jarvan IV,Gnar,2
+Akali,Neeko,2
+Leona,Gnar,2
+Akali,Rakan,2
+Galio,Jayce,2
+Galio,Bard,2
+LeBlanc,Renekton,2
+Jarvan IV,Ezreal,2
+LeBlanc,Poppy,2
+Cho'Gath,Vi,2
+Lee Sin,Locke,2
+Lee Sin,Jayce,2
+Lee Sin,Ryze,2
+Fiora,Nautilus,2
+Aurora,Varus,2
+Azir,Naafiri,2
+Jarvan IV,Lee Sin,2
+Jhin,Karma,2
+Lee Sin,Poppy,2
+Fiora,Orianna,2
+Galio,Karma,2
+Aurora,Sion,2
+Ahri,Kai'Sa,2
+Jhin,K'Sante,2
+Cho'Gath,Nocturne,2
+Caitlyn,Anivia,1
+Tristana,Gwen,1
+Tristana,Jarvan IV,1
+Thresh,Poppy,1
+Tristana,Ezreal,1
+Tristana,Lulu,1
+Twisted Fate,Nautilus,1
+Thresh,Nautilus,1
+Blitzcrank,Poppy,1
+Trundle,Sion,1
+Twisted Fate,Neeko,1
+Tristana,Caitlyn,1
+Bard,Pyke,1
+Twisted Fate,Ziggs,1
+Blitzcrank,Nautilus,1
+Twisted Fate,Poppy,1
+Caitlyn,Gnar,1
+Twisted Fate,Renekton,1
+Tristana,Ambessa,1
+Twisted Fate,Syndra,1
+Twisted Fate,Varus,1
+Blitzcrank,Ziggs,1
+Twisted Fate,Vi,1
+Tristana,Annie,1
+Twisted Fate,Nocturne,1
+Tristana,Xayah,1
+Braum,Rakan,1
+Bard,Yorick,1
+Braum,Leona,1
+Trundle,Alistar,1
+Tryndamere,Ahri,1
+Twisted Fate,Annie,1
+Tryndamere,Akali,1
+Twisted Fate,Braum,1
+Trundle,Bard,1
+Twisted Fate,Anivia,1
+Braum,Poppy,1
+Trundle,Jarvan IV,1
+Tryndamere,Caitlyn,1
+Tryndamere,Gnar,1
+Trundle,Lee Sin,1
+Tryndamere,Neeko,1
+Tryndamere,Jarvan IV,1
+Trundle,Ambessa,1
+Tristana,Naafiri,1
+Braum,Ambessa,1
+Caitlyn,Ambessa,1
+Caitlyn,Alistar,1
+Twisted Fate,Jayce,1
+Bard,Sion,1
+Blitzcrank,Lulu,1
+Braum,Gnar,1
+Braum,Rell,1
+Braum,Xin Zhao,1
+Tristana,Poppy,1
+Braum,Vayne,1
+Tristana,Sivir,1
+Braum,Kai'Sa,1
+Trundle,Vi,1
+Tristana,Syndra,1
+Blitzcrank,Caitlyn,1
+Twisted Fate,Bard,1
+Caitlyn,Ahri,1
+Skarner,Lulu,1
+Corki,Sion,1
+Corki,Renekton,1
+Skarner,Neeko,1
+Corki,Rell,1
+Skarner,Poppy,1
+Skarner,Rell,1
+Skarner,Renekton,1
+Corki,Poppy,1
+Corki,Neeko,1
+Corki,Naafiri,1
+Corki,Lulu,1
+Corki,Lucian,1
+Corki,LeBlanc,1
+Soraka,Gwen,1
+Udyr,Nautilus,1
+Soraka,Neeko,1
+Swain,Caitlyn,1
+Swain,Lulu,1
+Corki,Annie,1
+Cho'Gath,Ziggs,1
+Cho'Gath,Viktor,1
+Sylas,Alistar,1
+Cho'Gath,Sion,1
+Cho'Gath,Poppy,1
+Cho'Gath,Pantheon,1
+Cho'Gath,Mel,1
+Cho'Gath,Lee Sin,1
+Cho'Gath,LeBlanc,1
+Sylas,Lulu,1
+Cho'Gath,Gwen,1
+Soraka,Nautilus,1
+Sion,Trundle,1
+Sion,Varus,1
+Draven,Rakan,1
+Sion,Xin Zhao,1
+Draven,Lucian,1
+Draven,Gnar,1
+Sivir,Alistar,1
+Sivir,Ambessa,1
+Dr. Mundo,Sion,1
+Sivir,Caitlyn,1
+Sivir,Camille,1
+Dr. Mundo,Rell,1
+Sivir,Jayce,1
+Sivir,Karma,1
+Dr. Mundo,Nocturne,1
+Corki,Varus,1
+Skarner,Jarvan IV,1
+Skarner,Gwen,1
+Darius,Gwen,1
+Darius,Nautilus,1
+Darius,Orianna,1
+Darius,Vayne,1
+Sivir,Yorick,1
+Dr. Mundo,Lee Sin,1
+Sivir,Syndra,1
+Sivir,Sion,1
+Sivir,Renekton,1
+Dr. Mundo,Bard,1
+Dr. Mundo,Ezreal,1
+Dr. Mundo,Gnar,1
+Sivir,Neeko,1
+Dr. Mundo,Jayce,1
+Darius,Wukong,1
+Camille,Jayce,1
+Camille,Jarvan IV,1
+Syndra,Xin Zhao,1
+Camille,Gwen,1
+Camille,Aurora,1
+Taliyah,Anivia,1
+Taliyah,Aurora,1
+Taliyah,Jayce,1
+Camille,Alistar,1
+Caitlyn,Wukong,1
+Taliyah,Naafiri,1
+Caitlyn,Vi,1
+Caitlyn,Sion,1
+Caitlyn,Rumble,1
+Taliyah,Poppy,1
+Sylas,Neeko,1
+Thresh,Bard,1
+Thresh,Alistar,1
+Thresh,Akali,1
+Teemo,Orianna,1
+Caitlyn,Leona,1
+Taric,Kai'Sa,1
+Talon,Orianna,1
+Taliyah,Rakan,1
+Caitlyn,Neeko,1
+Caitlyn,Rell,1
+Taliyah,Syndra,1
+Taliyah,Sylas,1
+Taliyah,Sivir,1
+Taliyah,Sion,1
+Taliyah,Ryze,1
+Taliyah,Renekton,1
+Taliyah,Viktor,1
+Sylas,Nocturne,1
+Cho'Gath,Ezreal,1
+Cho'Gath,Bard,1
+Cassiopeia,Wukong,1
+Cassiopeia,Syndra,1
+Sylas,Ryze,1
+Sylas,Syndra,1
+Cassiopeia,Renekton,1
+Cassiopeia,Naafiri,1
+Cassiopeia,Lucian,1
+Sylas,Xin Zhao,1
+Cassiopeia,Gwen,1
+Syndra,Annie,1
+Syndra,Bard,1
+Syndra,Caitlyn,1
+Camille,Kai'Sa,1
+Camille,Lee Sin,1
+Camille,Locke,1
+Syndra,Renekton,1
+Syndra,Poppy,1
+Camille,Naafiri,1
+Camille,Olaf,1
+Syndra,Neeko,1
+Cassiopeia,Anivia,1
+Camille,Sylas,1
+Syndra,Lulu,1
+Syndra,Lucian,1
+Camille,Taliyah,1
+Camille,Wukong,1
+Syndra,Kai'Sa,1
+Camille,Xin Zhao,1
+Syndra,Gwen,1
+Camille,Poppy,1
+Yorick,Braum,1
+Yorick,Ambessa,1
+Alistar,Camille,1
+Yone,Rell,1
+Yone,Rakan,1
+Alistar,Jayce,1
+Alistar,Leona,1
+Sion,Ryze,1
+Alistar,Nocturne,1
+Yone,Jarvan IV,1
+Yone,Gnar,1
+Yone,Caitlyn,1
+Yone,Aurora,1
+Alistar,Rakan,1
+Yone,Ahri,1
+Yasuo,Rakan,1
+Yone,Nami,1
+Akali,Ornn,1
+Yunara,Naafiri,1
+Yunara,Jayce,1
+Akali,Renekton,1
+Yunara,Ezreal,1
+Akali,Skarner,1
+Yorick,Xin Zhao,1
+Yorick,Vi,1
+Yorick,Ezreal,1
+Yorick,Rell,1
+Akali,Ziggs,1
+Alistar,Ambessa,1
+Alistar,Anivia,1
+Alistar,Aurora,1
+Yorick,Jayce,1
+Yorick,Gwen,1
+Yorick,Gnar,1
+Akali,Yorick,1
+Xin Zhao,Jarvan IV,1
+Ambessa,Karma,1
+Xin Zhao,Caitlyn,1
+Xin Zhao,Bard,1
+Xin Zhao,Azir,1
+Ambessa,Leona,1
+Ambessa,Lucian,1
+Yasuo,Orianna,1
+Xerath,Naafiri,1
+Xerath,Gnar,1
+Xerath,Caitlyn,1
+Xerath,Ambessa,1
+Ambessa,Nocturne,1
+Ambessa,Pyke,1
+Xayah,Varus,1
+Ambessa,Renekton,1
+Xerath,Ryze,1
+Yasuo,Nocturne,1
+Yasuo,Bard,1
+Xin Zhao,Yorick,1
+Alistar,Sivir,1
+Alistar,Wukong,1
+Alistar,Yorick,1
+Alistar,Ziggs,1
+Ambessa,Aatrox,1
+Ambessa,Galio,1
+Ambessa,Alistar,1
+Xin Zhao,Neeko,1
+Ambessa,Annie,1
+Ambessa,Bard,1
+Xin Zhao,Miss Fortune,1
+Xin Zhao,Lulu,1
+Ambessa,Braum,1
+Ambessa,Ezreal,1
+Xin Zhao,Renekton,1
+Zyra,Akali,1
+Ahri,Leona,1
+Ahri,Locke,1
+Ahri,Poppy,1
+Zoe,Nautilus,1
+Zoe,Jarvan IV,1
+Zoe,Caitlyn,1
+Yunara,Poppy,1
+Zilean,Orianna,1
+Ziggs,Xin Zhao,1
+Zyra,Vi,1
+Zeri,Rumble,1
+Zeri,Renekton,1
+Ahri,Sion,1
+Ahri,Sylas,1
+Zeri,Naafiri,1
+Zoe,Akali,1
+Aatrox,Renekton,1
+Ahri,Jax,1
+Ahri,Jarvan IV,1
+Zeri,Yorick,1
+Zeri,Ziggs,1
+Ahri,Caitlyn,1
+Ziggs,Gnar,1
+Ziggs,Karma,1
+Aatrox,Akali,1
+Ziggs,Nocturne,1
+Ziggs,Poppy,1
+Aatrox,Sion,1
+Ziggs,Rell,1
+Aatrox,Ambessa,1
+Ziggs,Sivir,1
+Zyra,Varus,1
+Zyra,Sylas,1
+Ziggs,Lulu,1
+Yuumi,Yorick,1
+Yuumi,Vayne,1
+Yuumi,Varus,1
+Akali,Caitlyn,1
+Yuumi,Rakan,1
+Yuumi,Orianna,1
+Yuumi,Nautilus,1
+Zeri,Lulu,1
+Yuumi,Gnar,1
+Yuumi,Ezreal,1
+Yuumi,Akali,1
+Akali,LeBlanc,1
+Yunara,Ryze,1
+Yunara,Rumble,1
+Yunara,Renekton,1
+Yunara,Rakan,1
+Yuumi,Lulu,1
+Zeri,Lucian,1
+Zeri,Jarvan IV,1
+Zeri,Gnar,1
+Zeri,Ezreal,1
+Zeri,Bard,1
+Zeri,Anivia,1
+Zed,Vayne,1
+Ahri,Viktor,1
+Zaahen,Ahri,1
+Ahri,Xin Zhao,1
+Akali,Alistar,1
+Zaahen,Sion,1
+Zaahen,Ornn,1
+Akali,Ambessa,1
+Zaahen,Naafiri,1
+Zaahen,Ambessa,1
+Akali,Bard,1
+Zac,Rakan,1
+Vi,LeBlanc,1
+Aurora,Poppy,1
+Vi,Gwen,1
+Vi,Ezreal,1
+Vi,Bard,1
+Aurora,Vi,1
+Aurora,Viktor,1
+Ambessa,Rumble,1
+Vex,Renekton,1
+Veigar,Poppy,1
+Vayne,Ziggs,1
+Vayne,Wukong,1
+Azir,Aurora,1
+Azir,Gnar,1
+Vayne,Renekton,1
+Azir,LeBlanc,1
+Vex,Varus,1
+Ashe,Poppy,1
+Viego,Poppy,1
+Ashe,Renekton,1
+Viego,Nocturne,1
+Viego,Karma,1
+Viego,Caitlyn,1
+Viego,Ambessa,1
+Ashe,Sivir,1
+Aurora,Leona,1
+Ashe,Vayne,1
+Ashe,Xin Zhao,1
+Vi,Syndra,1
+Vi,Renekton,1
+Vi,Pantheon,1
+Aurora,Gnar,1
+Aurora,Jayce,1
+Vi,Lucian,1
+Ashe,Sylas,1
+Bard,Alistar,1
+Varus,Naafiri,1
+Varus,Lulu,1
+Varus,Lee Sin,1
+Varus,LeBlanc,1
+Varus,Karma,1
+Bard,Annie,1
+Azir,Nautilus,1
+Varus,Gwen,1
+Bard,Ezreal,1
+Varus,Ezreal,1
+Varus,Alistar,1
+Bard,Kai'Sa,1
+Urgot,Varus,1
+Udyr,Vayne,1
+Bard,Lulu,1
+Bard,Aurora,1
+Vayne,Naafiri,1
+Vayne,Lulu,1
+Vayne,Lucian,1
+Vayne,LeBlanc,1
+Vayne,Karma,1
+Vayne,Jayce,1
+Azir,Neeko,1
+Azir,Nocturne,1
+Bard,Ahri,1
+Azir,Sylas,1
+Vayne,Ahri,1
+Varus,Wukong,1
+Varus,Sylas,1
+Varus,Seraphine,1
+Varus,Renekton,1
+Azir,Vayne,1
+Varus,Nocturne,1
+Vayne,Bard,1
+Wukong,Vi,1
+Anivia,Pantheon,1
+Wukong,Syndra,1
+Anivia,Renekton,1
+Anivia,Ryze,1
+Anivia,Syndra,1
+Anivia,Vi,1
+Ashe,Neeko,1
+Anivia,Xin Zhao,1
+Annie,Ambessa,1
+Wukong,Leona,1
+Wukong,LeBlanc,1
+Annie,Cassiopeia,1
+Annie,Ezreal,1
+Wukong,Gwen,1
+Wukong,Ezreal,1
+Anivia,Wukong,1
+Xayah,Rakan,1
+Ambessa,Vi,1
+Xayah,Nocturne,1
+Ambessa,Xin Zhao,1
+Amumu,Bard,1
+Xayah,Leona,1
+Xayah,Karma,1
+Xayah,Gwen,1
+Anivia,Jayce,1
+Xayah,Camille,1
+Anivia,Bard,1
+Xayah,Braum,1
+Anivia,Ezreal,1
+Xayah,Alistar,1
+Anivia,Jarvan IV,1
+Xayah,Ahri,1
+Wukong,Yorick,1
+Xayah,Gnar,1
+Viktor,Syndra,1
+Viktor,Sivir,1
+Viktor,Rumble,1
+Viktor,Renekton,1
+Viktor,Rakan,1
+Aphelios,Sylas,1
+Aphelios,Syndra,1
+Viktor,Neeko,1
+Wukong,Cassiopeia,1
+Ashe,Ahri,1
+Ashe,Bard,1
+Viktor,Kai'Sa,1
+Ashe,K'Sante,1
+Viktor,Ezreal,1
+Viktor,Aurora,1
+Viktor,Annie,1
+Ashe,Lucian,1
+Aphelios,Vayne,1
+Wukong,Caitlyn,1
+Annie,Gwen,1
+Annie,Karma,1
+Wukong,Ahri,1
+Volibear,Poppy,1
+Volibear,Neeko,1
+Volibear,Nautilus,1
+Volibear,Jayce,1
+Aphelios,Lucian,1
+Volibear,Galio,1
+Annie,Renekton,1
+Vladimir,Alistar,1
+Vladimir,Akali,1
+Viktor,Ziggs,1
+Viktor,Xin Zhao,1
+Aphelios,Ahri,1
+Viktor,Vi,1
+Volibear,Gnar,1
+Nautilus,Xin Zhao,1
+Nautilus,Wukong,1
+Karma,Annie,1
+Karma,Cassiopeia,1
+Nautilus,Sivir,1
+Karma,Galio,1
+Karma,Jayce,1
+Seraphine,Lulu,1
+Karma,Lucian,1
+Karma,Lulu,1
+Karma,Naafiri,1
+Karma,Rakan,1
+Nautilus,Mel,1
+Karma,Syndra,1
+Karma,Vi,1
+Karma,Ziggs,1
+Nautilus,Rakan,1
+Neeko,Sivir,1
+Kalista,Neeko,1
+Kalista,Rakan,1
+Neeko,Olaf,1
+Neeko,Nocturne,1
+Kalista,Ryze,1
+Neeko,Naafiri,1
+Neeko,Lulu,1
+Kalista,Ziggs,1
+Neeko,Jarvan IV,1
+Neeko,Gnar,1
+Kalista,Sivir,1
+Neeko,Braum,1
+Neeko,Ambessa,1
+Kalista,Wukong,1
+Neeko,Ahri,1
+Nautilus,Ziggs,1
+Neeko,Jayce,1
+Kennen,Ziggs,1
+Nasus,Nautilus,1
+Nasus,LeBlanc,1
+Nasus,Gnar,1
+Nami,Gnar,1
+Nami,Ashe,1
+Kha'Zix,Bard,1
+Naafiri,Xin Zhao,1
+Nautilus,Lee Sin,1
+Naafiri,Vi,1
+Kha'Zix,Jayce,1
+Kha'Zix,Sion,1
+Naafiri,Ryze,1
+Naafiri,Poppy,1
+Kha'Zix,Varus,1
+Kindred,Akali,1
+Naafiri,Locke,1
+Kha'Zix,Gnar,1
+Nautilus,Karma,1
+Nautilus,Kai'Sa,1
+Nautilus,K'Sante,1
+Karthus,Neeko,1
+Kassadin,Gnar,1
+Katarina,Orianna,1
+Kennen,Ahri,1
+Kennen,Gnar,1
+Kennen,Sivir,1
+Nautilus,Aurora,1
+Nautilus,Anivia,1
+Nautilus,Ambessa,1
+Kennen,Nautilus,1
+Nasus,Wukong,1
+Kennen,Neeko,1
+Kennen,Poppy,1
+Nasus,Syndra,1
+Kennen,Gwen,1
+K'Sante,Gwen,1
+K'Sante,Karma,1
+Olaf,Ryze,1
+Olaf,Renekton,1
+K'Sante,Lee Sin,1
+K'Sante,Lucian,1
+K'Sante,Lulu,1
+Kalista,Karma,1
+Olaf,Locke,1
+Olaf,Leona,1
+Olaf,LeBlanc,1
+Olaf,Karma,1
+Olaf,Kai'Sa,1
+K'Sante,Wukong,1
+K'Sante,Yorick,1
+K'Sante,Ziggs,1
+K'Sante,Viktor,1
+Jhin,Renekton,1
+Jhin,Sivir,1
+Jhin,Syndra,1
+Orianna,Mel,1
+Orianna,Lucian,1
+Orianna,LeBlanc,1
+Orianna,Karma,1
+Orianna,K'Sante,1
+K'Sante,Cassiopeia,1
+Jinx,Rakan,1
+Jinx,Renekton,1
+Orianna,Annie,1
+Jinx,Sivir,1
+K'Sante,Aatrox,1
+K'Sante,Ambessa,1
+K'Sante,Annie,1
+Olaf,Wukong,1
+Orianna,Gwen,1
+Kai'Sa,Sivir,1
+Nocturne,Naafiri,1
+Nocturne,Locke,1
+Nocturne,Leona,1
+Kai'Sa,Varus,1
+Kai'Sa,Yunara,1
+Nocturne,Gnar,1
+Nocturne,Ezreal,1
+Kai'Sa,Ahri,1
+Kalista,Ambessa,1
+Kalista,Camille,1
+Nocturne,Ahri,1
+Nilah,Vayne,1
+Kalista,Gnar,1
+Kalista,Jarvan IV,1
+Nidalee,Akali,1
+Kalista,Jhin,1
+Nocturne,Bard,1
+Kai'Sa,Braum,1
+Olaf,Cassiopeia,1
+Kai'Sa,Caitlyn,1
+Olaf,Bard,1
+Kai'Sa,Ezreal,1
+Olaf,Annie,1
+Olaf,Anivia,1
+Kai'Sa,Galio,1
+Kai'Sa,Rell,1
+Kai'Sa,Jayce,1
+Kai'Sa,LeBlanc,1
+Kai'Sa,Nami,1
+Nocturne,Wukong,1
+Kai'Sa,Nocturne,1
+Nocturne,Sion,1
+Kai'Sa,Rakan,1
+Nocturne,Rell,1
+Olaf,Alistar,1
+Lulu,Gwen,1
+Leona,Alistar,1
+Lulu,Galio,1
+Leona,Annie,1
+Leona,Caitlyn,1
+Lulu,Braum,1
+Leona,Cassiopeia,1
+Naafiri,Lee Sin,1
+Leona,Ezreal,1
+Lucian,Yorick,1
+Leona,Jarvan IV,1
+Lucian,Rakan,1
+Lucian,Pyke,1
+Leona,Naafiri,1
+Leona,Nocturne,1
+Lucian,Neeko,1
+Lulu,Ashe,1
+Lux,Naafiri,1
+Lux,Jayce,1
+Lux,Bard,1
+Lee Sin,Aurora,1
+Lee Sin,Bard,1
+Lee Sin,Caitlyn,1
+Lee Sin,Cassiopeia,1
+Lee Sin,K'Sante,1
+Leona,Ahri,1
+Lulu,Rakan,1
+Lee Sin,Rumble,1
+Lee Sin,Sion,1
+Lee Sin,Trundle,1
+Lulu,Mel,1
+Lulu,Lucian,1
+Lee Sin,Viktor,1
+Lulu,Jayce,1
+Lulu,Rell,1
+Locke,Rumble,1
+Locke,Rakan,1
+Lissandra,Nautilus,1
+Lissandra,Neeko,1
+Lissandra,Orianna,1
+Lissandra,Poppy,1
+Lissandra,Renekton,1
+Locke,Lulu,1
+Leona,Rakan,1
+Lissandra,Sylas,1
+Locke,Kai'Sa,1
+Locke,K'Sante,1
+Locke,Jayce,1
+Locke,Alistar,1
+Locke,Annie,1
+Locke,Galio,1
+Locke,Ezreal,1
+Lissandra,Sion,1
+Leona,Rell,1
+Lucian,K'Sante,1
+Leona,Sivir,1
+Leona,Viktor,1
+Lucian,Gwen,1
+Leona,Yorick,1
+Lucian,Caitlyn,1
+Lillia,Gwen,1
+Lissandra,LeBlanc,1
+Lucian,Anivia,1
+Lillia,Nautilus,1
+Lillia,Varus,1
+Lissandra,Gnar,1
+Locke,Wukong,1
+Lissandra,Gwen,1
+Lissandra,Jayce,1
+Lissandra,Kai'Sa,1
+Lucian,Azir,1
+Miss Fortune,Sivir,1
+Miss Fortune,Rell,1
+Kled,Vi,1
+Kog'Maw,Caitlyn,1
+Miss Fortune,Nocturne,1
+Kog'Maw,Nautilus,1
+Miss Fortune,Lee Sin,1
+Miss Fortune,Bard,1
+Lee Sin,Anivia,1
+Kog'Maw,Varus,1
+Milio,Sion,1
+Milio,Poppy,1
+Milio,Lulu,1
+Milio,K'Sante,1
+Milio,Jarvan IV,1
+Milio,Caitlyn,1
+LeBlanc,Galio,1
+Kog'Maw,Orianna,1
+Kindred,Vayne,1
+Kled,Gnar,1
+Naafiri,Gwen,1
+Kled,Gwen,1
+Naafiri,Ezreal,1
+Naafiri,Caitlyn,1
+Naafiri,Aurora,1
+Naafiri,Anivia,1
+Miss Fortune,Syndra,1
+Morgana,Vayne,1
+Kled,Rell,1
+Mordekaiser,Rell,1
+Kled,Sion,1
+Mordekaiser,Jarvan IV,1
+Mordekaiser,Gnar,1
+Mordekaiser,Aurora,1
+Kled,Syndra,1
+Kled,Nautilus,1
+Maokai,Nautilus,1
+LeBlanc,Mel,1
+LeBlanc,Pantheon,1
+Maokai,Jayce,1
+LeBlanc,Ryze,1
+LeBlanc,Sion,1
+Malphite,Varus,1
+Malphite,Syndra,1
+Milio,Ambessa,1
+Malphite,Ryze,1
+Malphite,Pantheon,1
+LeBlanc,Viktor,1
+LeBlanc,Xin Zhao,1
+Malphite,Alistar,1
+Malphite,Akali,1
+Lux,Varus,1
+Lux,Syndra,1
+Malphite,Sivir,1
+Milio,Akali,1
+Mel,Vayne,1
+Mel,Rakan,1
+Mel,Nocturne,1
+Mel,Naafiri,1
+Mel,Lulu,1
+Mel,Bard,1
+Mel,Anivia,1
+Maokai,Nocturne,1
+Master Yi,Orianna,1
+Maokai,Yorick,1
+Maokai,Xin Zhao,1
+Maokai,Vi,1
+LeBlanc,Lee Sin,1
+LeBlanc,Leona,1
+Maokai,Sylas,1
+LeBlanc,Lucian,1
+Mel,Akali,1
+Gnar,Ambessa,1
+Gnar,Aurora,1
+Rumble,Xin Zhao,1
+Rumble,Vi,1
+Gnar,Gwen,1
+Rumble,Syndra,1
+Rumble,Sylas,1
+Jhin,Rell,1
+Rumble,Ryze,1
+Rumble,Renekton,1
+Rumble,Rakan,1
+Rumble,Poppy,1
+Gnar,Karma,1
+Rumble,Locke,1
+Rumble,Karma,1
+Rumble,K'Sante,1
+Gnar,Jarvan IV,1
+Sejuani,Ahri,1
+Samira,Karma,1
+Samira,Akali,1
+Ryze,Wukong,1
+Galio,Mel,1
+Galio,Sivir,1
+Galio,Wukong,1
+Ryze,Neeko,1
+Ryze,Annie,1
+Gangplank,Akali,1
+Gangplank,Ambessa,1
+Ryze,LeBlanc,1
+Gangplank,Gnar,1
+Gangplank,Jarvan IV,1
+Gangplank,Nautilus,1
+Ryze,Ezreal,1
+Ryze,Braum,1
+Galio,Xin Zhao,1
+Renekton,Varus,1
+Renekton,Syndra,1
+Renekton,Sivir,1
+Renekton,Rakan,1
+Renekton,Poppy,1
+Gragas,Rakan,1
+Gragas,Vayne,1
+Graves,Nocturne,1
+Gnar,LeBlanc,1
+Gwen,Caitlyn,1
+Gwen,Jarvan IV,1
+Gwen,Jayce,1
+Renekton,Caitlyn,1
+Gwen,Jhin,1
+Gwen,Lulu,1
+Renekton,Anivia,1
+Gwen,Naafiri,1
+Gwen,Bard,1
+Gnar,Neeko,1
+Rumble,Caitlyn,1
+Rumble,Aurora,1
+Gnar,Poppy,1
+Rumble,Ambessa,1
+Riven,Vayne,1
+Gnar,Vi,1
+Gragas,Anivia,1
+Gragas,Naafiri,1
+Rengar,Varus,1
+Rengar,Orianna,1
+Rengar,Naafiri,1
+Rengar,Jarvan IV,1
+Renekton,Ziggs,1
+Gragas,Ezreal,1
+Renekton,Viktor,1
+Renekton,Vi,1
+Riven,Nautilus,1
+Shyvana,Naafiri,1
+Shyvana,Bard,1
+Ezreal,Leona,1
+Shyvana,Ahri,1
+Shen,Ziggs,1
+Ezreal,Locke,1
+Ezreal,Lucian,1
+Galio,LeBlanc,1
+Shen,Orianna,1
+Ezreal,Miss Fortune,1
+Shen,Lulu,1
+Shen,LeBlanc,1
+Shen,Gwen,1
+Shen,Caitlyn,1
+Shen,Anivia,1
+Shen,Ambessa,1
+Shen,Trundle,1
+Draven,Vayne,1
+Ekko,Ahri,1
+Sion,Nautilus,1
+Sion,Jarvan IV,1
+Sion,Gwen,1
+Elise,Poppy,1
+Sion,Braum,1
+Sion,Bard,1
+Ezreal,Braum,1
+Elise,Varus,1
+Sion,Alistar,1
+Elise,Vayne,1
+Sion,Ahri,1
+Singed,Jayce,1
+Shyvana,Vi,1
+Ezreal,Ambessa,1
+Ezreal,Ashe,1
+Sion,Aurora,1
+Seraphine,LeBlanc,1
+Seraphine,Kai'Sa,1
+Fiora,Wukong,1
+Seraphine,Gwen,1
+Fizz,Taliyah,1
+Galio,Annie,1
+Galio,Aurora,1
+Galio,Azir,1
+Ezreal,Neeko,1
+Senna,Bard,1
+Galio,Kai'Sa,1
+Sejuani,Taliyah,1
+Sejuani,Sion,1
+Sejuani,Renekton,1
+Sejuani,Neeko,1
+Sejuani,Gnar,1
+Sejuani,Braum,1
+Seraphine,Alistar,1
+Shen,Ahri,1
+Ezreal,Rakan,1
+Seraphine,Xin Zhao,1
+Seraphine,Wukong,1
+Ezreal,Rumble,1
+Seraphine,Sivir,1
+Seraphine,Sion,1
+Ezreal,Yorick,1
+Seraphine,Lee Sin,1
+Seraphine,Rakan,1
+Fiora,Gwen,1
+Seraphine,Olaf,1
+Fiora,Sion,1
+Fiora,Sivir,1
+Fiora,Vi,1
+Seraphine,Locke,1
+Seraphine,Leona,1
+Ezreal,Ziggs,1
+Jayce,Braum,1
+Poppy,Ezreal,1
+Jayce,Caitlyn,1
+Poppy,Ashe,1
+Jayce,Ezreal,1
+Jayce,Jhin,1
+Pantheon,Yorick,1
+Renekton,Alistar,1
+Jayce,LeBlanc,1
+Jayce,Lee Sin,1
+Pantheon,Vi,1
+Jayce,Leona,1
+Jayce,Lulu,1
+Pantheon,Sivir,1
+Jayce,Neeko,1
+Jayce,Ryze,1
+Pantheon,Xin Zhao,1
+Jax,Anivia,1
+Pyke,Naafiri,1
+Pyke,Gnar,1
+Pyke,Caitlyn,1
+Pyke,Bard,1
+Jax,Gnar,1
+Poppy,Wukong,1
+Poppy,Vi,1
+Jayce,Aurora,1
+Jax,Kai'Sa,1
+Jax,Lulu,1
+Jax,Renekton,1
+Poppy,Neeko,1
+Jax,Syndra,1
+Poppy,Karma,1
+Jayce,Ambessa,1
+Poppy,K'Sante,1
+Jax,K'Sante,1
+Ornn,Jayce,1
+Ornn,Gwen,1
+Ornn,Ezreal,1
+Ornn,Caitlyn,1
+Ornn,Bard,1
+Ornn,Anivia,1
+Jhin,Lee Sin,1
+Ornn,Ahri,1
+Jayce,Sivir,1
+Orianna,Yorick,1
+Orianna,Xin Zhao,1
+Orianna,Wukong,1
+Jhin,Lulu,1
+Jhin,Nocturne,1
+Orianna,Taliyah,1
+Orianna,Syndra,1
+Orianna,Sivir,1
+Orianna,Ziggs,1
+Pantheon,Lulu,1
+Pantheon,Leona,1
+Pantheon,Lee Sin,1
+Jayce,Vi,1
+Jayce,Viktor,1
+Pantheon,Jayce,1
+Jhin,Braum,1
+Pantheon,Ezreal,1
+Ornn,Leona,1
+Jhin,Jarvan IV,1
+Ornn,Xin Zhao,1
+Ornn,Vayne,1
+Ornn,Varus,1
+Ornn,Sion,1
+Ornn,Renekton,1
+Ornn,Poppy,1
+Jhin,LeBlanc,1
+Jhin,Galio,1
+Rell,Wukong,1
+Rell,Vayne,1
+Hwei,Karma,1
+Hwei,Nautilus,1
+Hwei,Nocturne,1
+Rell,Poppy,1
+Hwei,Renekton,1
+Rell,Nami,1
+Pyke,Renekton,1
+Rell,Karma,1
+Hwei,Viktor,1
+Rell,Ezreal,1
+Irelia,Annie,1
+Irelia,Bard,1
+Irelia,Gwen,1
+Irelia,Leona,1
+Rakan,Sion,1
+Rell,Lulu,1
+Gwen,Poppy,1
+Gwen,Sion,1
+Gwen,Ziggs,1
+Hecarim,Jarvan IV,1
+Hecarim,Nautilus,1
+Hecarim,Rumble,1
+Renata Glasc,Neeko,1
+Renata Glasc,Lulu,1
+Rell,Xin Zhao,1
+Renata Glasc,Kai'Sa,1
+Hwei,Aurora,1
+Hwei,Cassiopeia,1
+Hwei,Ezreal,1
+Renata Glasc,Cassiopeia,1
+Renata Glasc,Caitlyn,1
+Hwei,Jarvan IV,1
+Hwei,Jayce,1
+Renata Glasc,Lucian,1
+Qiyana,Vi,1
+Qiyana,Syndra,1
+Qiyana,Poppy,1
+Qiyana,Pantheon,1
+Jarvan IV,K'Sante,1
+Jarvan IV,Kai'Sa,1
+Jarvan IV,Ryze,1
+Jarvan IV,Syndra,1
+Irelia,Neeko,1
+Jarvan IV,Taliyah,1
+Qiyana,Gwen,1
+Qiyana,Caitlyn,1
+Qiyana,Ambessa,1
+Jarvan IV,Viktor,1
+Pyke,Wukong,1
+Jarvan IV,Yorick,1
+Pyke,Sivir,1
+Qiyana,Lee Sin,1
+Rakan,Rell,1
+Rakan,Poppy,1
+Irelia,Sion,1
+Rakan,Nocturne,1
+Irelia,Viktor,1
+Irelia,Wukong,1
+Rakan,Lucian,1
+Rakan,LeBlanc,1
+Jarvan IV,Aurora,1
+Rakan,Gwen,1
+Rakan,Gnar,1
+Rakan,Galio,1
+Ivern,Varus,1
+Jarvan IV,Anivia,1
+Rakan,Anivia,1
+Rakan,Ambessa,1
+Rakan,Alistar,1
+Rakan,Jarvan IV,1
