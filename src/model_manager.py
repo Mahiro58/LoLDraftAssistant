@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from scipy.sparse import hstack, csr_matrix
+from src.champion_statistics import ChampionStatistics
 
 from src.draft_state import (
     DraftState,
@@ -52,6 +53,16 @@ class ModelManager:
         self.statistics = self.win_bundle[
             "statistics"
         ]
+
+        self.champion_statistics = ChampionStatistics(
+
+            statistics=self.statistics,
+
+            alpha=self.win_bundle["smoothing_alpha"],
+
+            prior=self.win_bundle["smoothing_prior"]
+
+        )
 
         self.validate_bundles()
 
@@ -305,4 +316,140 @@ class ModelManager:
             draft,
             top_k
         )
+
+    def encode_win_draft(self, draft):
+
+        state = draft.to_win_input()
+
+        encoded_groups = []
+
+        draft_groups = self.win_bundle[
+            "draft_groups"
+        ]
+
+        encoders = self.win_bundle[
+            "multi_hot_encoders"
+        ]
+
+        for group_name, columns in draft_groups.items():
+
+            encoder = encoders[group_name]
+
+            known_champions = set(
+                encoder.classes_
+            )
+
+            champions = [
+
+                state[column]
+
+                for column in columns
+
+                if state[column] != EMPTY
+
+                and state[column] in known_champions
+
+            ]
+
+            encoded = encoder.transform([
+                champions
+            ])
+
+            encoded_groups.append(encoded)
+
+        numeric_data = np.array([[
+            state["step"],
+            state["blue_first_pick"]
+        ]], dtype=float)
+
+        encoded_groups.append(
+            csr_matrix(numeric_data)
+        )
+
+        return hstack(
+            encoded_groups,
+            format="csr"
+        )
+
+    def encode_win_statistics(self, draft):
+
+        features = (
+            self.champion_statistics
+            .calculate_draft_features(draft)
+        )
+
+        columns = self.win_bundle[
+            "stat_feature_columns"
+        ]
+
+        feature_data = pd.DataFrame(
+            [features],
+            columns=columns
+        )
+
+        scaler = self.win_bundle[
+            "stat_scaler"
+        ]
+
+        scaled_features = scaler.transform(
+            feature_data
+        )
+
+        return csr_matrix(scaled_features)
+
+    def prepare_win_features(self, draft):
+
+        draft_features = self.encode_win_draft(
+            draft
+        )
+
+        statistic_features = self.encode_win_statistics(
+            draft
+        )
+
+        features = hstack(
+
+            [
+                draft_features,
+                statistic_features
+            ],
+
+            format="csr"
+
+        )
+
+        if features.shape[1] != self.win_model.n_features_in_:
+
+            raise ValueError(
+                "Niepoprawna liczba cech Win Predictor"
+            )
+
+        return features
+
+    def predict_win(self, draft):
+
+        features = self.prepare_win_features(
+            draft
+        )
+
+        probabilities = self.win_model.predict_proba(
+            features
+        )[0]
+
+        class_probabilities = dict(
+
+            zip(
+                self.win_model.classes_,
+                probabilities
+            )
+
+        )
+
+        return {
+
+            "blue": float(class_probabilities[1]),
+
+            "red": float(class_probabilities[0])
+
+        }
 
