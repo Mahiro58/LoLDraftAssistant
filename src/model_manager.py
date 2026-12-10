@@ -392,8 +392,8 @@ class ModelManager:
         ]
 
         scaled_features = scaler.transform(
-            feature_data
-        )
+            feature_data.to_numpy(dtype=float)
+        )   
 
         return csr_matrix(scaled_features)
 
