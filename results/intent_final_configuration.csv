@@ -1,0 +1,6 @@
+position,early_model,late_model
+top,Own Bans Only,Early Intent Transfer
+jng,Own Bans Only,Popularity Baseline
+mid,Own Bans Only,Popularity Baseline
+bot,Popularity Baseline,Popularity Baseline
+sup,Own Bans Only,Early Intent Transfer
