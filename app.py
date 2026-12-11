@@ -1,2944 +1,564 @@
-from html import escape
+"""Interfejs LoL Draft Assistant. Modele i logika pozostają w src/."""
+import time
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
 from src.model_manager import ModelManager
 from src.draft_assistant import DraftAssistant
 from src.champion_assets import ChampionAssets
 from src.draft_state import POSITIONS
 
+st.set_page_config(page_title="LoL Draft Assistant", page_icon="⚔️", layout="wide")
+BLUE, RED, GOLD, GREEN = "#3995F9", "#EF5350", "#C8AA6E", "#4ADE80"
+ROLES = dict(zip(POSITIONS, ["TOP", "JNG", "MID", "ADC", "SUP"]))
+FILTERS = {"ALL": None, **{v: k for k, v in ROLES.items()}}
+STATUS = {"occupied": "Obsadzona", "open": "Wolna", "flexible": "Flex / niepewna", "unknown": "Nieznana"}
 
-# ==================================================
-# KONFIGURACJA APLIKACJI
-# ==================================================
-
-st.set_page_config(
-    page_title="LoL Draft Assistant",
-    page_icon="⚔️",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
-
-# ==================================================
-# STAŁE
-# ==================================================
-
-BLUE_COLOR = "#3995F9"
-
-RED_COLOR = "#EF5350"
-
-GOLD_COLOR = "#C8AA6E"
-
-GREEN_COLOR = "#4ADE80"
-
-ROLE_NAMES = {
-    "top": "TOP",
-    "jng": "JNG",
-    "mid": "MID",
-    "bot": "ADC",
-    "sup": "SUP"
-}
-
-ROLE_FILTERS = {
-    "ALL": None,
-    "TOP": "top",
-    "JNG": "jng",
-    "MID": "mid",
-    "ADC": "bot",
-    "SUP": "sup"
-}
-
-COMPONENT_NAMES = {
-    "intent": "Intencja przeciwnika",
-    "picked_threat": "Zagrożenie dla picków",
-    "planned_threat": "Zagrożenie dla planu",
-    "enemy_synergy": "Synergia przeciwnika",
-    "champion_strength": "Skuteczność bohatera",
-    "win_prediction": "Win Predictor"
-}
-
-
-# ==================================================
-# ŁADOWANIE MODELI I ZASOBÓW
-# ==================================================
 
 @st.cache_resource
 def load_manager():
-    """
-    Ładuje modele ML tylko raz.
-
-    Dzięki temu nie musimy ponownie odczytywać
-    plików joblib przy każdym kliknięciu.
-    """
-
     return ModelManager()
 
 
 @st.cache_resource
 def load_assets():
-    """Ładuje manifest i zasoby graficzne."""
-
     return ChampionAssets()
 
 
-manager = load_manager()
-
-assets = load_assets()
-
-
-# ==================================================
-# STAN SESJI
-# ==================================================
-
-def initialize_session():
-    """
-    Inicjalizuje stan aplikacji.
-
-    DraftAssistant przechowujemy w session_state,
-    ponieważ jego stan zmienia się podczas draftu.
-    """
-
-    if "assistant" not in st.session_state:
-
-        st.session_state.assistant = DraftAssistant(
-            manager=manager,
-            own_side="blue",
-            blue_first_pick=True
-        )
-
-    defaults = {
-        "selected_champion": None,
-
-        "recommendations": None,
-
-        "opponent_predictions": None,
-
-        "plan_evaluation": None,
-
-        "comparison_result": None,
-
-        "ban_evaluation": None,
-
-        "draft_message": None,
-
-        "draft_message_type": "success",
-
-        "widget_revision": 0
-    }
-
-    for key, value in defaults.items():
-
-        if key not in st.session_state:
-
-            st.session_state[key] = value
-
-
-initialize_session()
-
-assistant = st.session_state.assistant
-
-
-# ==================================================
-# STYLE CSS
-# ==================================================
-
-st.html(
-    """
-    <style>
-
-    /* =============================================
-       GŁÓWNY UKŁAD
-       ============================================= */
-
-    .block-container {
-        max-width: 1800px;
-        padding-top: 1.5rem;
-        padding-bottom: 2rem;
-        padding-left: 2rem;
-        padding-right: 2rem;
-    }
-
-    /* =============================================
-       NAGŁÓWEK
-       ============================================= */
-
-    .main-title {
-        text-align: center;
-        font-size: 32px;
-        font-weight: 800;
-        color: #C8AA6E;
-        letter-spacing: 3px;
-        margin-bottom: 4px;
-    }
-
-    .main-subtitle {
-        text-align: center;
-        color: #8494AA;
-        margin-bottom: 15px;
-        font-size: 11px;
-    }
-
-    /* =============================================
-       NAGŁÓWKI DRUŻYN
-       ============================================= */
-
-    .team-title {
-        text-align: center;
-        font-size: 17px;
-        font-weight: 800;
-        padding: 8px;
-        border-radius: 6px;
-        margin-bottom: 5px;
-        letter-spacing: 2px;
-    }
-
-    .blue-title {
-        color: #63ACFF;
-        background: #14283F;
-        border: 1px solid #3995F9;
-    }
-
-    .red-title {
-        color: #FF7979;
-        background: #381D25;
-        border: 1px solid #EF5350;
-    }
-
-    /* =============================================
-       AKTUALNY RUCH
-       ============================================= */
-
-    .turn-indicator {
-        text-align: center;
-        padding: 10px;
-        margin-bottom: 5px;
-        border-radius: 6px;
-        background-color: #151E2B;
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 1.5;
-    }
-
-    /* =============================================
-       PASEK PRAWDOPODOBIEŃSTWA
-       ============================================= */
-
-    .win-bar {
-        display: flex;
-        overflow: hidden;
-        width: 100%;
-        height: 30px;
-        border-radius: 6px;
-        background: #1F2937;
-        margin-bottom: 4px;
-    }
-
-    .win-blue {
-        background: linear-gradient(
-            90deg,
-            #174F91,
-            #3995F9
-        );
-
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        padding-left: 10px;
-        font-size: 13px;
-        font-weight: bold;
-        color: white;
-        box-sizing: border-box;
-    }
-
-    .win-red {
-        background: linear-gradient(
-            90deg,
-            #EF5350,
-            #912B37
-        );
-
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        padding-right: 10px;
-        font-size: 13px;
-        font-weight: bold;
-        color: white;
-        box-sizing: border-box;
-    }
-
-    /* =============================================
-       PORTRETY BOHATERÓW
-       ============================================= */
-
-    div[data-testid="stImage"] img {
-        border-radius: 4px;
-    }
-
-    /* =============================================
-       PRZEWIJANY CHAMPION POOL
-
-       Klasa jest powiązana z kluczem kontenera:
-       champion_pool_scroll.
-
-       Dzięki temu nie zmieniamy przycisków
-       w pozostałych częściach aplikacji.
-       ============================================= */
-
-    .st-key-champion_pool_scroll
-    div[data-testid="stVerticalBlock"] {
-        gap: 0.3rem;
-    }
-
-    .st-key-champion_pool_scroll
-    div[data-testid="stButton"] button {
-        min-height: 27px;
-        padding: 3px 2px;
-        font-size: 10px;
-        line-height: 1.15;
-        border-radius: 3px;
-    }
-
-    .st-key-champion_pool_scroll
-    div[data-testid="stButton"] p {
-        font-size: 10px;
-        overflow-wrap: anywhere;
-    }
-
-    .st-key-champion_pool_scroll
-    div[data-testid="stImage"] {
-        margin: 0 auto;
-    }
-
-    /* =============================================
-       POZOSTAŁE PRZYCISKI
-       ============================================= */
-
-    div[data-testid="stButton"] button {
-        border-radius: 5px;
-    }
-
-    /* =============================================
-       PASEK PRZEWIJANIA
-       ============================================= */
-
-    ::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-        background: #0B1018;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: #39485D;
-        border-radius: 5px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-        background: #C8AA6E;
-    }
-
-    </style>
-    """
-)
-
-
-# ==================================================
-# FUNKCJE POMOCNICZE
-# ==================================================
-
-def invalidate_analysis():
-    """
-    Usuwa wyniki obliczone dla poprzedniego draftu.
-
-    Wywołujemy tę funkcję po zmianie picku, bana,
-    własnego planu lub pozycji przeciwnika.
-    """
-
-    keys = [
-        "recommendations",
-        "opponent_predictions",
-        "plan_evaluation",
-        "comparison_result",
-        "ban_evaluation"
-    ]
-
-    for key in keys:
-
-        st.session_state[key] = None
-
-
-def show_message(message, message_type="success"):
-    """Zapisuje komunikat do wyświetlenia po zmianie."""
-
-    st.session_state.draft_message = message
-
-    st.session_state.draft_message_type = message_type
-
-
-def select_champion(champion):
-    """Zaznacza bohatera w galerii."""
-
-    st.session_state.selected_champion = champion
-
-
-def apply_selected_champion():
-    """
-    Zatwierdza zaznaczoną postać jako aktualny pick
-    lub ban, zgodnie z kolejnością draftu.
-    """
-
-    champion = st.session_state.selected_champion
-
-    if champion is None:
-
-        show_message(
-            "Najpierw wybierz bohatera.",
-            "warning"
-        )
-
-        return
-
+manager, assets = load_manager(), load_assets()
+# Stan draftu jest osobny dla każdej sesji, modele pozostają w cache.
+if "assistant" not in st.session_state:
+    st.session_state.assistant = DraftAssistant(manager=manager)
+
+a = st.session_state.assistant
+s = st.session_state
+for key, value in {
+    "selected_champion": None, "recommendations": None, "rec_position": None,
+    "opponent_predictions": None, "plan_evaluation": None, "comparison_result": None,
+    "ban_evaluation": None, "widget_revision": 0, "draft_message": None,
+    "rec_time": None, "win_history": None,
+}.items():
+    if key not in s:
+        s[key] = value
+
+st.html("""
+<style>
+.block-container {max-width:1800px;padding:1.5rem 2rem 2rem;}
+.main-title {text-align:center;color:#C8AA6E;font-size:32px;font-weight:800;letter-spacing:3px;}
+.subtitle {text-align:center;color:#8494AA;font-size:11px;margin-bottom:12px;}
+.team-title {text-align:center;font-size:17px;font-weight:800;padding:8px;border:1px solid;border-radius:6px;letter-spacing:2px;}
+.turn {text-align:center;padding:9px;border:1px solid;border-radius:6px;background:#151E2B;font-size:14px;font-weight:700;}
+.win-bar {display:flex;overflow:hidden;height:30px;border-radius:6px;background:#1F2937;}
+.win-bar div {display:flex;align-items:center;padding:0 10px;box-sizing:border-box;font-size:13px;font-weight:bold;color:white;}
+.blue-bar {background:linear-gradient(90deg,#174F91,#3995F9);}
+.red-bar {background:linear-gradient(90deg,#EF5350,#912B37);justify-content:flex-end;}
+div[data-testid="stImage"] img {border-radius:4px;}
+.st-key-champion_pool_scroll div[data-testid="stVerticalBlock"] {gap:.3rem;}
+.st-key-champion_pool_scroll button {min-height:27px;padding:3px 2px;font-size:10px;line-height:1.15;}
+.st-key-champion_pool_scroll button p {font-size:10px;overflow-wrap:anywhere;}
+.st-key-champion_pool_scroll div[data-testid="stImage"] {margin:0 auto;}
+</style>
+""")
+
+
+def pct(value):
+    return "Brak danych" if value is None else f"{value:.2%}"
+
+
+def pp(value):
+    return "Brak danych" if value is None else f"{value:+.2f} p.p."
+
+
+def invalidate():
+    """Nie pokazujemy wyników obliczonych dla poprzedniego stanu."""
+    for key in ("recommendations", "opponent_predictions", "plan_evaluation",
+                "comparison_result", "ban_evaluation", "rec_time"):
+        s[key] = None
+
+
+def select(champion):
+    s.selected_champion = champion
+    s.ban_evaluation = None
+
+
+def apply():
     try:
-
-        event = assistant.apply_action(champion)
-
-        action_name = event["action"].upper()
-
-        side_name = event["side"].upper()
-
-        show_message(
-            f"{side_name} – {action_name}: {champion}"
-        )
-
-        st.session_state.selected_champion = None
-
-        invalidate_analysis()
-
-    except ValueError as error:
-
-        show_message(
-            str(error),
-            "error"
-        )
+        event = a.apply_action(s.selected_champion)
+        s.draft_message = ("success", f"{event['side'].upper()} – {event['action'].upper()}: {event['champion']}")
+        select(None)
+        invalidate()
+        s.win_history = None
+    except ValueError as exc:
+        s.draft_message = ("error", str(exc))
 
 
-def undo_action():
-    """Cofa ostatnią decyzję draftu."""
-
-    action = assistant.undo_action()
-
-    if action is None:
-
-        return
-
-    invalidate_analysis()
-
-    st.session_state.selected_champion = None
-
-    # Zmieniamy klucze widżetów pozycji po cofnięciu,
-    # aby odzwierciedlały rzeczywisty stan draftu.
-    st.session_state.widget_revision += 1
-
-    show_message(
-        f"Cofnięto: {action['champion']}"
-    )
+def undo():
+    if a.undo_action() is not None:
+        select(None)
+        invalidate()
+        s.widget_revision += 1
+        s.win_history = None
 
 
-def reset_draft(
-    own_side,
-    blue_first_pick,
-    keep_plan
-):
-    """Rozpoczyna nowy draft."""
-
-    assistant.reset(
-        own_side=own_side,
-        blue_first_pick=blue_first_pick,
-        keep_plan=keep_plan
-    )
-
-    invalidate_analysis()
-
-    st.session_state.selected_champion = None
-
-    st.session_state.widget_revision += 1
-
-    show_message(
-        "Rozpoczęto nowy draft."
-    )
+def reset(side, first, keep):
+    a.reset(own_side=side, blue_first_pick=first == "blue", keep_plan=keep)
+    select(None)
+    invalidate()
+    s.widget_revision += 1
+    s.win_history = None
 
 
-def role_label(position):
-    """Zamienia wewnętrzny kod pozycji na nazwę."""
-
-    return ROLE_NAMES.get(
-        position,
-        position.upper()
-    )
-
-
-def format_probability(value):
-    """Formatuje prawdopodobieństwo jako procent."""
-
-    if value is None:
-
-        return "Brak danych"
-
-    return f"{value:.2%}"
-
-
-def format_difference(value):
-    """Formatuje różnicę w punktach procentowych."""
-
-    if value is None:
-
-        return "Brak danych"
-
-    return f"{value:+.2f} p.p."
-
-
-# ==================================================
-# PANEL BOCZNY
-# ==================================================
-
-def render_sidebar():
-    """
-    Wyświetla konfigurację oraz podstawowe
-    informacje o projekcie.
-    """
-
+def sidebar():
     with st.sidebar:
-
         st.header("Konfiguracja draftu")
-
-        own_side = st.radio(
-            "Nasza drużyna",
-
-            options=["blue", "red"],
-
-            index=(
-                0
-                if assistant.own_side == "blue"
-                else 1
-            ),
-
-            format_func=lambda side: (
-                side.upper() + " TEAM"
-            )
-        )
-
-        first_pick = st.radio(
-            "Pierwszy pick",
-
-            options=["blue", "red"],
-
-            index=(
-                0
-                if assistant.draft.blue_first_pick
-                else 1
-            ),
-
-            format_func=str.upper
-        )
-
-        keep_plan = st.checkbox(
-            "Zachowaj plan po resecie",
-
-            value=True
-        )
-
-        st.button(
-            "Rozpocznij nowy draft",
-
-            type="primary",
-
-            width="stretch",
-
-            on_click=reset_draft,
-
-            args=(
-                own_side,
-                first_pick == "blue",
-                keep_plan
-            )
-        )
-
-        if own_side != assistant.own_side:
-
-            st.caption(
-                "Zmiana strony zacznie obowiązywać "
-                "po rozpoczęciu nowego draftu."
-            )
-
+        side = st.radio("Nasza drużyna", ["blue", "red"],
+                        index=int(a.own_side == "red"), format_func=str.upper)
+        first = st.radio("Pierwszy pick", ["blue", "red"],
+                         index=int(not a.draft.blue_first_pick), format_func=str.upper)
+        keep = st.checkbox("Zachowaj plan po resecie", value=True)
+        st.button("Rozpocznij nowy draft", type="primary", width="stretch",
+                  on_click=reset, args=(side, first, keep))
         st.divider()
-
-        st.header("Zasoby")
-
-        asset_info = assets.get_asset_info()
-
-        st.write(
-            "Bohaterowie:",
-            len(assistant.get_champions())
-        )
-
-        st.write(
-            "Portrety:",
-            asset_info["available_icons"]
-        )
-
-        st.write(
-            "Data Dragon:",
-
-            asset_info["version"] or "Brak"
-        )
-
-        st.divider()
-
+        info = assets.get_asset_info()
+        st.write(f"Bohaterowie: {len(a.get_champions())}")
+        st.write(f"Portrety: {info['available_icons']}")
+        st.write(f"Data Dragon: {info['version']}")
         with st.expander("Informacje o modelach"):
-
-            st.json(
-                assistant.get_model_info()
-            )
-
-        st.caption(
-            "Projekt zaliczeniowy – Systemy "
-            "Sztucznej Inteligencji."
-        )
-
-
-# ==================================================
-# NAGŁÓWEK
-# ==================================================
-
-def render_header():
-    """Wyświetla kompaktowy nagłówek aplikacji."""
-
-    st.html(
-        """
-        <div class="main-title">
-            LOL DRAFT ASSISTANT
-        </div>
-        <div class="main-subtitle">
-            COMPOSITION ANALYSIS • MACHINE LEARNING • DRAFT RECOMMENDATIONS
-        </div>
-        """
-    )
-
-
-# ==================================================
-# ESTYMACJA ZWYCIĘSTWA
-# ==================================================
-
-def render_win_estimation():
-    """
-    Wyświetla pasek eksperymentalnej estymacji
-    zwycięstwa obu drużyn.
-    """
-
-    probabilities = assistant.predict_win()
-
-    blue = probabilities["blue"] * 100
-
-    red = probabilities["red"] * 100
-
-    st.html(
-        f"""
-        <div class="win-bar">
-            <div class="win-blue"
-                 style="width: {blue:.4f}%;">
-                BLUE {blue:.1f}%
-            </div>
-            <div class="win-red"
-                 style="width: {red:.4f}%;">
-                {red:.1f}% RED
-            </div>
-        </div>
-        """
-    )
-
-    st.caption(
-        "Eksperymentalna estymacja modelu. "
-        "Test ROC AUC: 0,504. "
-        "Wynik ma charakter pomocniczy."
-    )
-
-
-# ==================================================
-# AKTUALNY RUCH
-# ==================================================
-
-def render_current_turn():
-    """
-    Wyświetla aktualny ruch oraz postęp draftu
-    w jednym kompaktowym panelu.
-    """
-
-    action = assistant.get_next_action()
-
-    if action is None:
-
-        st.success(
-            "Draft zakończony — 20/20"
-        )
-
-        return
-
-    side = action["side"]
-
-    color = (
-        BLUE_COLOR
-        if side == "blue"
-        else RED_COLOR
-    )
-
-    team_name = (
-        "NASZA DRUŻYNA"
-        if assistant.is_own_turn()
-        else "PRZECIWNIK"
-    )
-
-    action_name = action["action"].upper()
-
-    st.html(
-        f"""
-        <div class="turn-indicator"
-             style="border: 1px solid {color};">
-
-            <span style="color: {color};">
-                {side.upper()} TEAM
-            </span>
-
-            &nbsp; | &nbsp;
-
-            {action_name} {action["number"]}
-
-            &nbsp; | &nbsp;
-
-            {team_name}
-
-            &nbsp; | &nbsp;
-
-            KROK {action["step"]}/20
-
-        </div>
-        """
-    )
-
-    st.progress(
-        assistant.draft.current_step / 20
-    )
-
-
-# ==================================================
-# PANEL DRUŻYNY
-# ==================================================
-
-def render_team(side):
-    """
-    Wyświetla kompaktowy panel drużyny.
-
-    Sloty picków przedstawiają kolejność wybierania
-    bohaterów, a nie ich ostateczne pozycje.
-    """
-
-    color = (
-        BLUE_COLOR
-        if side == "blue"
-        else RED_COLOR
-    )
-
-    title_class = (
-        "blue-title"
-        if side == "blue"
-        else "red-title"
-    )
-
-    picks = assistant.draft.get_team_picks(side)
-
-    bans = assistant.draft.get_team_bans(side)
-
-    # ==============================================
-    # NAGŁÓWEK DRUŻYNY
-    # ==============================================
-
-    st.html(
-        f"""
-        <div class="team-title {title_class}">
-            {side.upper()} TEAM
-        </div>
-        """
-    )
-
-    st.caption(
-        "Nasza drużyna"
-
-        if side == assistant.own_side
-
-        else "Drużyna przeciwnika"
-    )
-
-    # ==============================================
-    # PICKI
-    # ==============================================
-
-    st.markdown("#### Picki")
-
-    for index in range(5):
-
-        champion = (
-            picks[index]
-
-            if index < len(picks)
-
-            else None
-        )
-
-        image_column, info_column = st.columns(
-            [1, 2],
-
-            gap="small"
-        )
-
-        with image_column:
-
-            st.image(
-                assets.get_icon(
-                    champion,
-
-                    size=96,
-
-                    border_color=(
-                        color
-
-                        if champion is not None
-
-                        else None
-                    )
-                ),
-
-                width=64
-            )
-
-        with info_column:
-
-            if champion is not None:
-
-                st.markdown(
-                    f"**{champion}**"
-                )
-
-                roles = (
-                    manager.role_engine.get_champion_roles(
-                        champion
-                    )
-                )
-
-                st.caption(
-                    " / ".join(
-                        role_label(role)
-
-                        for role in roles
-                    )
-                )
-
-            else:
-
-                st.caption(
-                    f"PICK {index + 1}"
-                )
-
-                st.caption(
-                    "Oczekiwanie..."
-                )
-
-    # ==============================================
-    # BANY
-    # ==============================================
-
-    st.markdown("#### Bany")
-
-    ban_columns = st.columns(
-        5,
-
-        gap="small"
-    )
-
-    for index, column in enumerate(
-        ban_columns
-    ):
-
-        champion = (
-            bans[index]
-
-            if index < len(bans)
-
-            else None
-        )
-
-        with column:
-
-            st.image(
-                assets.get_icon(
-                    champion,
-
-                    size=80,
-
-                    banned=(
-                        champion is not None
-                    )
-                ),
-
-                width=40
-            )
-
-            if champion is not None:
-
-                st.caption(champion)
-
-            else:
-
-                st.caption(
-                    f"B{index + 1}"
-                )
-
-    st.caption(
-        f"Picki: {len(picks)}/5 "
-        f"| Bany: {len(bans)}/5"
-    )
-
-
-# ==================================================
-# FILTROWANIE CHAMPION POOL
-# ==================================================
-
-def filter_champions(
-    search,
-    role,
-    hide_unavailable
-):
-    """
-    Filtruje bohaterów po nazwie, pozycji
-    oraz aktualnej dostępności.
-    """
-
-    unavailable = (
-        assistant.get_unavailable_champions()
-    )
-
-    position = ROLE_FILTERS[role]
-
-    result = []
-
-    for champion in assistant.get_champions():
-
-        if search.lower() not in champion.lower():
-
-            continue
-
-        if (
-            hide_unavailable
-
-            and champion in unavailable
-        ):
-
-            continue
-
-        if position is not None:
-
-            roles = (
-                manager.role_engine.get_champion_roles(
-                    champion
-                )
-            )
-
-            if position not in roles:
-
-                continue
-
-        result.append(champion)
-
-    return result
-
-
-# ==================================================
-# GALERIA BOHATERÓW
-# ==================================================
-
-def render_champion_pool():
-    """
-    Wyświetla kompaktową, przewijaną galerię bohaterów.
-
-    Funkcjonalności:
-    - wyszukiwanie po nazwie,
-    - filtrowanie pozycji przyciskami,
-    - filtrowanie dostępności,
-    - przewijanie zamiast stronicowania,
-    - oznaczanie planowanych bohaterów,
-    - oznaczanie rekomendowanych bohaterów,
-    - wyszarzanie niedostępnych postaci,
-    - przekreślanie zbanowanych postaci.
-    """
-
+            st.json(a.get_model_info())
+
+
+def header():
+    st.html('<div class="main-title">LOL DRAFT ASSISTANT</div><div class="subtitle">COMPOSITION ANALYSIS • MACHINE LEARNING • DRAFT RECOMMENDATIONS</div>')
+    p = a.predict_win()
+    b, r = p["blue"] * 100, p["red"] * 100
+    st.html(f'<div class="win-bar"><div class="blue-bar" style="width:{b:.4f}%">BLUE {b:.1f}%</div><div class="red-bar" style="width:{r:.4f}%">{r:.1f}% RED</div></div>')
+    st.caption("Eksperymentalna estymacja • test ROC AUC: 0,504 • wynik pomocniczy, nie potwierdzona szansa wygranej.")
+    action = a.get_next_action()
+    if action:
+        color = BLUE if action["side"] == "blue" else RED
+        team = "NASZA DRUŻYNA" if a.is_own_turn() else "PRZECIWNIK"
+        st.html(f'<div class="turn" style="border-color:{color}"><span style="color:{color}">{action["side"].upper()} TEAM</span> &nbsp; | &nbsp; {action["action"].upper()} {action["number"]} &nbsp; | &nbsp; {team} &nbsp; | &nbsp; KROK {action["step"]}/20</div>')
+    else:
+        st.success("Draft zakończony — 20/20")
+    st.progress(a.draft.current_step / 20)
+
+
+def plan_strip():
+    """Plan jest widoczny podczas całego draftu, bez zmiany zakładki."""
+    with st.container(border=True):
+        st.markdown("**Nasza planowana kompozycja**")
+        for pos, col in zip(POSITIONS, st.columns(5)):
+            with col:
+                champ = a.get_plan()[pos]
+                left, right = st.columns([1, 2], gap="small")
+                left.image(assets.get_icon(champ, size=80, border_color=GOLD if champ else None), width=48)
+                right.caption(f"{ROLES[pos]} • {'🔒' if a.plan.is_locked(pos) else ''}")
+                right.write(champ or "—")
+                if champ:
+                    right.caption(str(a.plan.get_champion_status(a.draft, pos)))
+        if not a.is_plan_compatible():
+            st.warning("Plan koliduje z aktualnym draftem. Możesz go poprawić w zakładce Plan.")
+
+
+def team_panel(side):
+    color = BLUE if side == "blue" else RED
+    st.html(f'<div class="team-title" style="color:{color};background:{"#14283F" if side=="blue" else "#381D25"}">{side.upper()} TEAM</div>')
+    picks, bans = a.draft.get_team_picks(side), a.draft.get_team_bans(side)
+    st.caption("Nasza drużyna" if side == a.own_side else "Przeciwnik")
+    for i in range(5):
+        champ = picks[i] if i < len(picks) else None
+        left, right = st.columns([1, 2], gap="small")
+        left.image(assets.get_icon(champ, size=96, border_color=color if champ else None), width=64)
+        right.write(champ or f"PICK {i+1}")
+        if champ:
+            right.caption(" / ".join(ROLES.get(p, p) for p in manager.role_engine.get_champion_roles(champ)))
+    st.markdown("**Bany**")
+    for i, col in enumerate(st.columns(5, gap="small")):
+        champ = bans[i] if i < len(bans) else None
+        col.image(assets.get_icon(champ, size=80, banned=bool(champ)), width=40)
+        col.caption(champ or f"B{i+1}")
+
+
+def champion_pool():
     st.subheader("Champion Pool")
-
-    # ==============================================
-    # WYSZUKIWARKA
-    # ==============================================
-
-    search_column, available_column = st.columns(
-        [3, 1]
-    )
-
-    with search_column:
-
-        search = st.text_input(
-            "Wyszukaj bohatera",
-
-            placeholder="Wyszukaj bohatera...",
-
-            key="champion_search",
-
-            label_visibility="collapsed"
-        )
-
-    with available_column:
-
-        hide_unavailable = st.checkbox(
-            "Tylko dostępni",
-
-            value=False,
-
-            key="hide_unavailable_champions"
-        )
-
-    # ==============================================
-    # FILTROWANIE POZYCJI
-    # ==============================================
-
-    role = st.radio(
-        "Pozycja",
-
-        options=list(ROLE_FILTERS),
-
-        horizontal=True,
-
-        label_visibility="collapsed",
-
-        key="champion_role_radio"
-    )
-
-    # Pobieramy bohaterów spełniających filtry.
-    champions = filter_champions(
-        search,
-
-        role,
-
-        hide_unavailable
-    )
-
-    # ==============================================
-    # INFORMACJE O BOHATERACH
-    # ==============================================
-
-    unavailable = set(
-        assistant.get_unavailable_champions()
-    )
-
-    banned = set(
-        assistant.draft.get_team_bans("blue")
-
-        + assistant.draft.get_team_bans("red")
-    )
-
-    planned = set(
-        assistant.plan.get_planned_champions()
-    )
-
-    recommendations = (
-        st.session_state.recommendations or []
-    )
-
-    recommended = {
-        item["champion"]
-
-        for item in recommendations
-    }
-
-    selected = st.session_state.selected_champion
-
-    st.caption(
-        f"Wyświetlani: {len(champions)} "
-        f"| Dostępni: "
-        f"{len(assistant.get_available_champions())}"
-    )
-
-    # ==============================================
-    # PRZEWIJANY PANEL
-    # ==============================================
-
-    champions_per_row = 8
-
-    icon_size = 64
-
-    with st.container(
-        height=430,
-
-        border=True,
-
-        key="champion_pool_scroll"
-    ):
-
-        if not champions:
-
-            st.info(
-                "Nie znaleziono bohaterów."
-            )
-
-        for start in range(
-            0,
-
-            len(champions),
-
-            champions_per_row
-        ):
-
-            columns = st.columns(
-                champions_per_row,
-
-                gap="small"
-            )
-
-            row = champions[
-                start:start + champions_per_row
-            ]
-
-            for column, champion in zip(
-                columns,
-
-                row
-            ):
-
-                with column:
-
-                    # ==============================
-                    # OBRAMOWANIE PORTRETU
-                    # ==============================
-
-                    border_color = None
-
-                    if champion in recommended:
-
-                        border_color = GREEN_COLOR
-
-                    if champion in planned:
-
-                        border_color = GOLD_COLOR
-
-                    if champion == selected:
-
-                        border_color = "#FFFFFF"
-
-                    # ==============================
-                    # PORTRET BOHATERA
-                    # ==============================
-
-                    image = assets.get_icon(
-                        champion,
-
-                        size=96,
-
-                        grayscale=(
-                            champion in unavailable
-                        ),
-
-                        banned=champion in banned,
-
-                        border_color=border_color
-                    )
-
-                    st.image(
-                        image,
-
-                        width=icon_size
-                    )
-
-                    # ==============================
-                    # WYBÓR BOHATERA
-                    # ==============================
-
-                    st.button(
-                        champion,
-
-                        key=f"pool_{champion}",
-
-                        width="stretch",
-
-                        disabled=(
-                            champion in unavailable
-
-                            or assistant.is_finished()
-                        ),
-
-                        on_click=select_champion,
-
-                        args=(champion,)
-                    )
-
-    # ==============================================
-    # ZATWIERDZANIE WYBORU
-    # ==============================================
-
-    render_selected_champion()
-
-
-# ==================================================
-# ZAZNACZONY BOHATER
-# ==================================================
-
-def render_selected_champion():
-    """
-    Wyświetla informacje o zaznaczonej postaci
-    oraz przyciski zarządzania draftem.
-    """
-
-    selected = st.session_state.selected_champion
-
-    action = assistant.get_next_action()
-
-    if selected is not None:
-
-        image_column, info_column = st.columns(
-            [1, 3]
-        )
-
-        with image_column:
-
-            st.image(
-                assets.get_icon(
-                    selected,
-
-                    size=120,
-
-                    border_color=GOLD_COLOR
-                ),
-
-                width=100
-            )
-
-        with info_column:
-
-            st.markdown(
-                f"### {selected}"
-            )
-
-            statistics = (
-                manager.champion_statistics.get_champion(
-                    selected
-                )
-            )
-
-            roles = (
-                manager.role_engine.get_champion_roles(
-                    selected
-                )
-            )
-
-            st.write(
-                "Pozycje:",
-
-                ", ".join(
-                    role_label(role)
-                    for role in roles
-                )
-            )
-
-            st.write(
-                "Historyczny WR:",
-
-                format_probability(
-                    statistics["win_rate"]
-                )
-            )
-
-            st.caption(
-                f"Obserwacje: "
-                f"{statistics['games']}"
-            )
-
+    left, right = st.columns([3, 1])
+    search = left.text_input("Wyszukaj", placeholder="Wyszukaj bohatera...", label_visibility="collapsed")
+    only = right.checkbox("Tylko dostępni")
+    role = st.radio("Pozycja", list(FILTERS), horizontal=True, label_visibility="collapsed")
+    unavailable = a.get_unavailable_champions()
+    banned = set(a.draft.get_team_bans("blue") + a.draft.get_team_bans("red"))
+    planned = set(a.plan.get_planned_champions())
+    recommended = {x["champion"] for x in (s.recommendations or [])}
+    champs = [c for c in a.get_champions() if search.casefold() in c.casefold()
+              and (not only or c not in unavailable)
+              and (FILTERS[role] is None or FILTERS[role] in manager.role_engine.get_champion_roles(c))]
+    st.caption(f"Wyświetlani: {len(champs)} | Dostępni: {len(a.get_available_champions())}")
+    with st.container(height=430, border=True, key="champion_pool_scroll"):
+        if not champs:
+            st.info("Nie znaleziono bohaterów.")
+        for start in range(0, len(champs), 8):
+            for col, champ in zip(st.columns(8, gap="small"), champs[start:start+8]):
+                with col:
+                    border = "#FFFFFF" if champ == s.selected_champion else GOLD if champ in planned else GREEN if champ in recommended else None
+                    st.image(assets.get_icon(champ, size=96, grayscale=champ in unavailable,
+                                             banned=champ in banned, border_color=border), width=64)
+                    st.button(champ, key=f"pool_{champ}", width="stretch",
+                              disabled=champ in unavailable or a.is_finished(), on_click=select, args=(champ,))
+    selected_panel()
+
+
+def selected_panel():
+    champ, action = s.selected_champion, a.get_next_action()
+    if champ:
+        st.markdown(f"**Wybrano: {champ}**")
+        stats = manager.champion_statistics.get_champion(champ)
+        st.caption(f"Historyczny WR {pct(stats['win_rate'])} • {stats['games']} meczów")
+        if action and action["action"] == "ban" and a.is_own_turn():
+            if champ in a.plan.get_planned_champions():
+                st.warning("Ten ban koliduje z Twoim planem. Nadal możesz go świadomie wykonać.")
+            cached = next((x for x in (s.recommendations or []) if x["champion"] == champ), None)
+            if cached:
+                for reason in cached.get("reasons", []):
+                    st.caption(reason)
+                for warning in cached.get("warnings", []):
+                    st.warning(warning)
+            if st.button("Oceń ten ban", key="evaluate_ban"):
+                try:
+                    with st.spinner("Analiza bana..."):
+                        s.ban_evaluation = a.evaluate_ban(champ)
+                except ValueError as exc:
+                    st.warning(str(exc))
+            result = s.ban_evaluation
+            if result and result["champion"] == champ:
+                if "score" in result:
+                    st.write(f"Ocena bana: {result['score']:.1f}/100 • miejsce {result.get('rank', '—')}")
+                for reason in result.get("reasons", []):
+                    st.caption(reason)
+                for warning in result.get("warnings", []):
+                    st.warning(warning)
     else:
-
-        st.caption(
-            "Wybierz bohatera z galerii."
-        )
-
-    confirm_column, undo_column = st.columns(
-        [2, 1]
-    )
-
-    with confirm_column:
-
-        button_label = (
-            f"Zatwierdź {action['action'].upper()}"
-
-            if action is not None
-
-            else "Draft zakończony"
-        )
-
-        st.button(
-            button_label,
-
-            type="primary",
-
-            width="stretch",
-
-            disabled=(
-                selected is None
-
-                or assistant.is_finished()
-
-                or selected in
-                assistant.get_unavailable_champions()
-            ),
-
-            on_click=apply_selected_champion
-        )
-
-    with undo_column:
-
-        st.button(
-            "Cofnij",
-
-            width="stretch",
-
-            disabled=(
-                assistant.draft.current_step == 0
-            ),
-
-            on_click=undo_action
-        )
-
-    # Wyświetlanie komunikatów o wykonanym ruchu.
-    message = st.session_state.draft_message
-
-    if message:
-
-        message_type = (
-            st.session_state.draft_message_type
-        )
-
-        if message_type == "error":
-
-            st.error(message)
-
-        elif message_type == "warning":
-
-            st.warning(message)
-
-        else:
-
-            st.success(message)
-
-        st.session_state.draft_message = None
-
-
-# ==================================================
-# PLANOWANIE WŁASNEJ KOMPOZYCJI
-# ==================================================
-
-def render_draft_plan():
-    """
-    Pozwala zaplanować bohaterów dla pięciu pozycji.
-
-    Używamy formularza, aby aktualizacja wszystkich
-    preferencji została wykonana jednocześnie.
-    """
-
-    st.subheader("Planowana kompozycja")
-
-    st.caption(
-        "Zaplanuj bohaterów przed rozpoczęciem draftu. "
-        "Ban Engine wykorzysta te preferencje podczas "
-        "rekomendowania pierwszych banów."
-    )
-
-    current_plan = assistant.get_plan()
-
-    columns = st.columns(5)
-
-    for position, column in zip(
-        POSITIONS,
-        columns
-    ):
-
-        champion = current_plan[position]
-
-        with column:
-
-            st.markdown(
-                f"**{role_label(position)}**"
-            )
-
-            st.image(
-                assets.get_icon(
-                    champion,
-
-                    size=120,
-
-                    border_color=(
-                        GOLD_COLOR
-                        if champion is not None
-                        else None
-                    )
-                ),
-
-                width=100
-            )
-
-            st.caption(
-                champion or "Brak preferencji"
-            )
-
-            if champion is not None:
-
-                status = (
-                    assistant.plan.get_champion_status(
-                        assistant.draft,
-
-                        position
-                    )
-                )
-
-                st.caption(
-                    f"Status: {status}"
-                )
-
-    revision = st.session_state.widget_revision
-
-    with st.form(
-        key=f"draft_plan_form_{revision}"
-    ):
-
-        selections = {}
-
-        locks = {}
-
-        columns = st.columns(5)
-
-        for position, column in zip(
-            POSITIONS,
-            columns
-        ):
-
-            with column:
-
-                # Pobieramy bohaterów pasujących
-                # do określonej pozycji.
-                options = [None] + sorted(
-                    manager.role_engine.get_champions_for_role(
-                        position
-                    )
-                )
-
-                current = current_plan[position]
-
-                index = (
-                    options.index(current)
-
-                    if current in options
-
-                    else 0
-                )
-
-                selections[position] = st.selectbox(
-                    role_label(position),
-
-                    options=options,
-
-                    index=index,
-
-                    format_func=lambda champion: (
-                        champion
-
-                        if champion is not None
-
-                        else "Brak preferencji"
-                    ),
-
-                    key=f"plan_{position}_{revision}"
-                )
-
-                locks[position] = st.checkbox(
-                    "Zablokuj",
-
-                    value=assistant.plan.is_locked(
-                        position
-                    ),
-
-                    key=f"lock_{position}_{revision}"
-                )
-
-        save_clicked = st.form_submit_button(
-            "Zapisz plan",
-
-            type="primary",
-
-            width="stretch"
-        )
-
-    if save_clicked:
-
+        st.caption("Wybierz bohatera z galerii lub rekomendacji.")
+    left, right = st.columns([2, 1])
+    left.button(f"Zatwierdź {action['action'].upper()}" if action else "Draft zakończony",
+                type="primary", width="stretch", on_click=apply,
+                disabled=not action or not champ or champ in a.get_unavailable_champions())
+    right.button("Cofnij", width="stretch", on_click=undo, disabled=a.draft.current_step == 0)
+    if s.draft_message:
+        # Zgodność również ze stanem sesji poprzedniej wersji.
+        kind, msg = s.draft_message if isinstance(s.draft_message, tuple) else ("info", str(s.draft_message))
+        getattr(st, kind)(msg)
+        s.draft_message = None
+
+
+def recommendations():
+    """Jedno obliczenie zasila szybki ranking i szczegóły."""
+    st.subheader("Rekomendacje aktualnego ruchu")
+    action = a.get_next_action()
+    if not action or not a.is_own_turn():
+        st.info("Brak naszego ruchu. Intencje przeciwnika znajdziesz niżej.")
+        return
+    position = None
+    if action["action"] == "pick":
+        position = st.selectbox("Pozycja", [None] + list(POSITIONS),
+                                format_func=lambda p: ROLES[p] if p else "Dowolna")
+    if s.rec_position != position:
+        s.recommendations = None
+        s.rec_time = None
+        s.rec_position = position
+        st.rerun()
+    if st.button(f"Oblicz rekomendacje {action['action'].upper()}", type="primary"):
+        s.recommendations = None
         try:
-
-            # Najpierw przygotowujemy kopię.
-            #
-            # Dzięki temu niepoprawny plan nie
-            # modyfikuje aktualnych preferencji.
-            new_plan = assistant.plan.clone()
-
-            new_plan.clear()
-
-            for position in POSITIONS:
-
-                champion = selections[position]
-
-                if champion is None:
-
-                    if locks[position]:
-
-                        raise ValueError(
-                            "Nie można zablokować "
-                            "pustej pozycji."
-                        )
-
-                    continue
-
-                new_plan.set_champion(
-                    position=position,
-
-                    champion=champion,
-
-                    locked=locks[position]
-                )
-
-            if not new_plan.is_valid():
-
-                raise ValueError(
-                    "Niepoprawna kompozycja."
-                )
-
-            # Zmieniamy plan dopiero po walidacji.
-            assistant.plan = new_plan
-
-            invalidate_analysis()
-
+            start = time.perf_counter()
+            with st.spinner("Obliczanie rekomendacji..."):
+                s.recommendations = a.recommend_next_action(top_k=10, position=position)
+            s.rec_time = time.perf_counter() - start
             st.rerun()
+        except ValueError as exc:
+            st.warning(str(exc))
+    if s.recommendations is None:
+        return
+    if not s.recommendations:
+        st.info("Brak poprawnych rekomendacji.")
+        return
+    st.caption(f"Ocena strategiczna 0–100, nie prawdopodobieństwo wygranej. Czas: {s.rec_time or 0:.2f} s")
+    for rank, (col, item) in enumerate(zip(st.columns(5), s.recommendations[:5]), 1):
+        with col:
+            champ = item["champion"]
+            st.image(assets.get_icon(champ, size=96, border_color=GREEN), width=64)
+            st.write(f"**{rank}. {champ}**")
+            st.write(f"{item['score']:.1f}/100")
+            st.button("Wybierz", key=f"quick_{champ}", on_click=select, args=(champ,))
+    with st.expander("Pełny ranking i uzasadnienia"):
+        for i, item in enumerate(s.recommendations, 1):
+            champ = item["champion"]
+            st.markdown(f"**{i}. {champ} — {item['score']:.1f}/100**")
+            for reason in item.get("reasons", []):
+                st.caption(reason)
+            for warning in item.get("warnings", []):
+                st.warning(warning)
+            if item.get("components"):
+                st.write(item["components"])
+            if item.get("weights"):
+                st.caption(f"Wagi: {item['weights']}")
+            st.button("Wybierz", key=f"detail_{champ}", on_click=select, args=(champ,))
 
-        except ValueError as error:
 
-            st.error(str(error))
-
-    if not assistant.is_plan_compatible():
-
-        st.warning(
-            "Plan jest niezgodny z aktualnym draftem. "
-            "Sprawdź, czy planowane postacie są nadal "
-            "dostępne i czy nie występują konflikty pozycji."
-        )
-
-    else:
-
-        st.success(
-            "Plan jest zgodny z aktualnym draftem."
-        )
-
+def plan_editor():
+    st.subheader("Plan kompozycji")
+    rev = s.widget_revision
+    current = a.get_plan()
+    with st.form(f"plan_{rev}"):
+        choices, locks = {}, {}
+        for pos, col in zip(POSITIONS, st.columns(5)):
+            with col:
+                options = [None] + sorted(manager.role_engine.get_champions_for_role(pos))
+                choices[pos] = st.selectbox(ROLES[pos], options,
+                    index=options.index(current[pos]) if current[pos] in options else 0,
+                    format_func=lambda c: c or "Brak preferencji", key=f"pref_{pos}_{rev}")
+                locks[pos] = st.checkbox("Zablokuj", value=a.plan.is_locked(pos), key=f"lock_{pos}_{rev}")
+        save = st.form_submit_button("Zapisz plan", type="primary")
+    if save:
+        try:
+            plan = a.plan.clone()
+            plan.clear()
+            for pos, champ in choices.items():
+                if champ:
+                    plan.set_champion(pos, champ, locked=locks[pos])
+                elif locks[pos]:
+                    raise ValueError("Nie można zablokować pustej pozycji.")
+            if not plan.is_valid():
+                raise ValueError("Niepoprawny plan.")
+            a.plan = plan
+            invalidate()
+            s.widget_revision += 1
+            st.rerun()
+        except ValueError as exc:
+            st.error(str(exc))
     if st.button("Wyczyść plan"):
-
-        assistant.clear_plan()
-
-        invalidate_analysis()
-
-        st.session_state.widget_revision += 1
-
+        a.clear_plan()
+        invalidate()
+        s.widget_revision += 1
         st.rerun()
 
 
-# ==================================================
-# REKOMENDACJE PICKÓW I BANÓW
-# ==================================================
+def opponent_role_summary():
+    """Pokazuje obsadzenie ról i możliwych bohaterów, również przy flex pickach."""
+    analysis = a.analyze_opponent_roles()
+    for pos, col in zip(POSITIONS, st.columns(5)):
+        row = analysis.get("roles", {}).get(pos, {})
+        status = row.get("status", "unknown")
+        col.caption(ROLES[pos])
+        col.write(STATUS.get(status, status))
+        if row.get("possible_champions"):
+            col.caption(" / ".join(row["possible_champions"]))
 
-def render_recommendations():
-    """
-    Wyświetla ranking decyzji strategicznych.
 
-    Wynik 0-100 jest oceną rekomendacji,
-    a nie prawdopodobieństwem zwycięstwa.
-    """
-
-    st.subheader("Rekomendacje")
-
-    action = assistant.get_next_action()
-
-    if action is None:
-
-        st.info(
-            "Draft został zakończony."
-        )
-
-        return
-
-    if not assistant.is_own_turn():
-
-        st.info(
-            "Aktualnie ruch należy do przeciwnika. "
-            "Przejdź do zakładki Intencje przeciwnika."
-        )
-
-        return
-
-    action_name = action["action"]
-
-    position = None
-
-    if action_name == "pick":
-
-        position = st.selectbox(
-            "Pozycja rekomendowanego picku",
-
-            options=[None] + list(POSITIONS),
-
-            format_func=lambda value: (
-                role_label(value)
-
-                if value is not None
-
-                else "Dowolna pozycja"
-            ),
-
-            key="recommended_pick_position"
-        )
-
-    if st.button(
-        f"Oblicz rekomendacje {action_name.upper()}",
-
-        type="primary",
-
-        width="stretch"
-    ):
-
-        st.session_state.recommendations = None
-
+def opponent_panel():
+    st.subheader("Pozycje i intencje przeciwnika")
+    enemy = a.draft.get_team_picks(a.get_opponent_side())
+    locks = a.get_opponent_locked_roles()
+    if enemy:
+        with st.form(f"enemy_roles_{s.widget_revision}"):
+            chosen = {}
+            for champ in enemy:
+                options = [None] + list(manager.role_engine.get_champion_roles(champ))
+                chosen[champ] = st.selectbox(champ, options,
+                    index=options.index(locks.get(champ)) if locks.get(champ) in options else 0,
+                    format_func=lambda p: ROLES[p] if p else "Automatycznie")
+            save = st.form_submit_button("Zapisz pozycje przeciwnika")
+        if save:
+            new_locks = {c: p for c, p in chosen.items() if p}
+            if manager.role_engine.is_composition_valid(enemy, locked_roles=new_locks):
+                a.opponent_locked_roles = new_locks
+                invalidate()
+                st.rerun()
+            else:
+                st.error("Konflikt pozycji przeciwnika.")
+    if st.button("Przewiduj picki przeciwnika", disabled=a.is_finished(), type="primary"):
         try:
-
-            with st.spinner(
-                "Analizowanie możliwych decyzji..."
-            ):
-
-                recommendations = (
-                    assistant.recommend_next_action(
-                        top_k=10,
-
-                        position=position
-                    )
-                )
-
-                st.session_state.recommendations = (
-                    recommendations
-                )
-
-        except ValueError as error:
-
-            st.error(str(error))
-
-    recommendations = (
-        st.session_state.recommendations
-    )
-
-    if recommendations is None:
-
-        st.caption(
-            "Naciśnij przycisk, aby obliczyć ranking."
-        )
-
-        return
-
-    if not recommendations:
-
-        st.warning(
-            "Nie znaleziono poprawnych rekomendacji."
-        )
-
-        return
-
-    st.caption(
-        "Ocena strategiczna w skali 0–100. "
-        "Nie jest to procent szans na wygraną."
-    )
-
-    for rank, item in enumerate(
-        recommendations,
-
-        start=1
-    ):
-
-        champion = item["champion"]
-
-        score = float(
-            item["score"]
-        )
-
-        image_column, info_column, score_column = (
-            st.columns([1, 5, 2])
-        )
-
-        with image_column:
-
-            st.image(
-                assets.get_icon(
-                    champion,
-
-                    size=100,
-
-                    border_color=GREEN_COLOR
-                ),
-
-                width=80
-            )
-
-        with info_column:
-
-            st.markdown(
-                f"**#{rank} – {champion}**"
-            )
-
-            for reason in item.get(
-                "reasons",
-                []
-            ):
-
-                st.caption(reason)
-
-            for warning in item.get(
-                "warnings",
-                []
-            ):
-
-                st.warning(warning)
-
-        with score_column:
-
-            st.metric(
-                "Ocena",
-
-                f"{score:.1f}/100"
-            )
-
-            st.progress(
-                max(
-                    0.0,
-
-                    min(
-                        1.0,
-                        score / 100
-                    )
-                )
-            )
-
-            st.button(
-                "Wybierz",
-
-                key=f"recommendation_{rank}_{champion}",
-
-                width="stretch",
-
-                on_click=select_champion,
-
-                args=(champion,)
-            )
-
-        with st.expander(
-            f"Szczegóły – {champion}"
-        ):
-
-            components = item.get(
-                "components",
-                {}
-            )
-
-            weights = item.get(
-                "weights",
-                {}
-            )
-
-            rows = []
-
-            for name, value in components.items():
-
-                if not isinstance(
-                    value,
-                    (int, float)
-                ):
-
-                    continue
-
-                rows.append({
-                    "Czynnik": COMPONENT_NAMES.get(
-                        name,
-                        name
-                    ),
-
-                    "Ocena": round(
-                        value * 100,
-                        2
-                    ),
-
-                    "Waga": (
-                        f"{weights[name]:.0%}"
-
-                        if name in weights
-
-                        else "—"
-                    )
-                })
-
-            if rows:
-
-                st.dataframe(
-                    pd.DataFrame(rows),
-
-                    hide_index=True,
-
-                    width="stretch"
-                )
-
-            win_impact = item.get(
-                "win_impact",
-                {}
-            )
-
-            if (
-                isinstance(win_impact, dict)
-
-                and "difference_pp" in win_impact
-            ):
-
-                st.write(
-                    "Zmiana estymacji Win Predictora:",
-
-                    format_difference(
-                        win_impact["difference_pp"]
-                    )
-                )
-
-        st.divider()
-
-
-# ==================================================
-# INTENCJE PRZECIWNIKA
-# ==================================================
-
-def render_opponent_predictions():
-    """
-    Wyświetla przewidywane przyszłe picki
-    przeciwnika na poszczególnych pozycjach.
-    """
-
-    st.subheader("Przewidywana kompozycja przeciwnika")
-
-    if assistant.is_finished():
-
-        st.info(
-            "Kompozycja przeciwnika jest już znana."
-        )
-
-        return
-
-    if st.button(
-        "Przewiduj picki przeciwnika",
-
-        type="primary",
-
-        width="stretch"
-    ):
-
-        st.session_state.opponent_predictions = None
-
-        try:
-
-            with st.spinner(
-                "Analizowanie intencji przeciwnika..."
-            ):
-
-                st.session_state.opponent_predictions = (
-                    assistant.predict_opponent(
-                        top_k=5
-                    )
-                )
-
-        except ValueError as error:
-
-            st.error(str(error))
-
-    result = (
-        st.session_state.opponent_predictions
-    )
-
-    if result is None:
-
-        st.caption(
-            "Predykcje uwzględniają dotychczasowe "
-            "picks, bany oraz dostępne pozycje."
-        )
-
-        return
-
-    if not result["valid"]:
-
-        st.warning(
-            "Nie udało się rozpoznać poprawnej "
-            "kompozycji przeciwnika."
-        )
-
-        return
-
-    predictions = result["predictions"]
-
-    if not predictions:
-
-        st.info(
-            "Brak pozycji wymagających predykcji."
-        )
-
-        return
-
-    st.caption(
-        "Prawdopodobieństwa dotyczą osobno każdej "
-        "pozycji. Nie są prawdopodobieństwami "
-        "wystąpienia całej kompozycji."
-    )
-
-    columns = st.columns(5)
-
-    for position, column in zip(
-        POSITIONS,
-        columns
-    ):
-
-        with column:
-
-            st.markdown(
-                f"### {role_label(position)}"
-            )
-
-            if position not in predictions:
-
-                st.caption(
-                    "Pozycja obsadzona"
-                )
-
-                continue
-
-            for item in predictions[position]:
-
-                champion = item["champion"]
-
-                probability = item["probability"]
-
-                st.image(
-                    assets.get_icon(
-                        champion,
-                        size=100
-                    ),
-
-                    width=65
-                )
-
-                st.markdown(
-                    f"**{champion}**"
-                )
-
-                st.progress(
-                    float(probability)
-                )
-
-                st.caption(
-                    format_probability(
-                        probability
-                    )
-                )
-
-
-# ==================================================
-# RĘCZNE PRZYPISANIA POZYCJI PRZECIWNIKA
-# ==================================================
-
-def render_opponent_roles():
-    """
-    Pozwala użytkownikowi rozstrzygnąć flex picki.
-
-    Przykład:
-        Varus może być TOP lub ADC.
-
-    Jeżeli wiemy, że Varus gra ADC, przypisujemy
-    mu pozycję bot.
-    """
-
-    st.subheader("Pozycje przeciwnika")
-
-    enemy_side = assistant.get_opponent_side()
-
-    enemy_picks = assistant.draft.get_team_picks(
-        enemy_side
-    )
-
-    if not enemy_picks:
-
-        st.info(
-            "Przeciwnik nie wybrał jeszcze bohaterów."
-        )
-
-        return
-
-    current_locks = (
-        assistant.get_opponent_locked_roles()
-    )
-
-    revision = st.session_state.widget_revision
-
-    with st.form(
-        key=f"opponent_roles_{revision}"
-    ):
-
-        selections = {}
-
-        for champion in enemy_picks:
-
-            roles = (
-                manager.role_engine.get_champion_roles(
-                    champion
-                )
-            )
-
-            options = [None] + list(roles)
-
-            current = current_locks.get(champion)
-
-            index = (
-                options.index(current)
-
-                if current in options
-
-                else 0
-            )
-
-            selections[champion] = st.selectbox(
-                champion,
-
-                options=options,
-
-                index=index,
-
-                format_func=lambda position: (
-                    role_label(position)
-
-                    if position is not None
-
-                    else "Automatyczne rozpoznanie"
-                ),
-
-                key=(
-                    f"enemy_role_{champion}_{revision}"
-                )
-            )
-
-        submitted = st.form_submit_button(
-            "Zapisz pozycje przeciwnika"
-        )
-
-    if submitted:
-
-        locked_roles = {
-            champion: position
-
-            for champion, position
-            in selections.items()
-
-            if position is not None
-        }
-
-        valid = (
-            manager.role_engine.is_composition_valid(
-                enemy_picks,
-
-                locked_roles=locked_roles
-            )
-        )
-
-        if valid:
-
-            assistant.opponent_locked_roles = (
-                locked_roles
-            )
-
-            invalidate_analysis()
-
-            st.success(
-                "Zapisano pozycje przeciwnika."
-            )
-
+            s.opponent_predictions = a.predict_opponent(top_k=5)
+        except ValueError as exc:
+            st.warning(str(exc))
+    result = s.opponent_predictions
+    if result:
+        if not result["valid"]:
+            st.warning("Niepoprawne przypisanie ról.")
         else:
+            st.caption("Rozkłady prawdopodobieństwa osobno dla każdej pozycji.")
+            for pos, col in zip(POSITIONS, st.columns(5)):
+                with col:
+                    st.markdown(f"**{ROLES[pos]}**")
+                    for item in result["predictions"].get(pos, []):
+                        st.image(assets.get_icon(item["champion"], size=80), width=48)
+                        st.write(f"{item['champion']} • {pct(item['probability'])}")
+    if a.get_next_action() and not a.is_own_turn() and a.get_next_action()["action"] == "pick":
+        if st.button("Przewiduj następny pick"):
+            st.dataframe(pd.DataFrame(a.predict_opponent_next_pick(top_k=10)), hide_index=True)
 
-            st.error(
-                "Przypisania powodują konflikt pozycji."
-            )
 
-
-# ==================================================
-# STATYSTYKI KOMPOZYCJI
-# ==================================================
-
-def render_team_statistics(result, side):
-    """Wyświetla statystyki wskazanej drużyny."""
-
-    analysis = result[side]
-
-    st.markdown(
-        f"### {side.upper()} TEAM"
-    )
-
-    if not analysis["roles"]["valid"]:
-
-        st.warning(
-            "Nie udało się rozpoznać poprawnych "
-            "pozycji bohaterów."
-        )
-
-    metric_1, metric_2, metric_3 = st.columns(3)
-
-    metric_1.metric(
-        "Champion WR",
-
-        format_probability(
-            analysis["champions"]["average_win_rate"]
-        )
-    )
-
-    metric_2.metric(
-        "Synergy WR",
-
-        format_probability(
-            analysis["synergies"]["average_win_rate"]
-        )
-    )
-
-    metric_3.metric(
-        "Counter WR",
-
-        format_probability(
-            analysis["counters"]["average_win_rate"]
-        )
-    )
-
-    st.caption(
-        "Wartości historyczne są wygładzone. "
-        "50% może oznaczać również brak obserwacji."
-    )
-
-    if not analysis["picks"]:
-
-        st.info(
-            "Brak wybranych bohaterów."
-        )
-
-        return
-
-    champion_records = (
-        analysis["champions"]["champions"]
-    )
-
-    champion_rows = []
-
-    for item in champion_records:
-
-        champion_rows.append({
-            "Bohater": item["champion"],
-
-            "Win rate": format_probability(
-                item["win_rate"]
-            ),
-
-            "Mecze": item["games"]
-        })
-
-    st.dataframe(
-        pd.DataFrame(champion_rows),
-
-        hide_index=True,
-
-        width="stretch"
-    )
-
-    # Najlepsze i najgorsze historyczne pary.
-    sections = [
-        (
-            "Najlepsze synergie",
-
-            analysis["synergies"]["best"]
-        ),
-
-        (
-            "Najsłabsze synergie",
-
-            analysis["synergies"]["worst"]
-        ),
-
-        (
-            "Korzystne zestawienia",
-
-            analysis["counters"]["advantages"]
-        ),
-
-        (
-            "Zagrożenia",
-
-            analysis["counters"]["threats"]
-        )
-    ]
-
-    for title, records in sections:
-
+def statistics(result, side):
+    data = result[side]
+    st.markdown(f"**{side.upper()} TEAM**")
+    if not data["roles"]["valid"]:
+        st.warning("Brak poprawnego przypisania pozycji.")
+    for col, key, title in zip(st.columns(3), ["champions", "synergies", "counters"], ["Champion WR", "Synergy WR", "Counter WR"]):
+        col.metric(title, pct(data[key]["average_win_rate"]))
+    st.caption("50% może oznaczać brak obserwacji. Statystyki nie dowodzą przyczynowości.")
+    st.dataframe(pd.DataFrame(data["champions"]["champions"]), hide_index=True)
+    for title, records in [
+        ("Najlepsze synergie", data["synergies"]["best"]),
+        ("Najsłabsze synergie", data["synergies"]["worst"]),
+        ("Korzystne zestawienia", data["counters"]["advantages"]),
+        ("Zagrożenia", data["counters"]["threats"]),
+    ]:
         with st.expander(title):
-
-            if not records:
-
-                st.caption(
-                    "Brak wystarczających obserwacji."
-                )
-
-                continue
-
-            rows = []
-
-            for item in records:
-
-                if "champion_1" in item:
-
-                    pair = (
-                        item["champion_1"]
-
-                        + " + "
-
-                        + item["champion_2"]
-                    )
-
-                else:
-
-                    pair = (
-                        item["champion"]
-
-                        + " vs "
-
-                        + item["opponent"]
-                    )
-
-                rows.append({
-                    "Zestawienie": pair,
-
-                    "Win rate": format_probability(
-                        item["win_rate"]
-                    ),
-
-                    "Mecze": item["games"]
-                })
-
-            st.dataframe(
-                pd.DataFrame(rows),
-
-                hide_index=True,
-
-                width="stretch"
-            )
+            if records:
+                st.dataframe(pd.DataFrame(records), hide_index=True)
+            else:
+                st.caption("Brak wystarczających obserwacji.")
 
 
-# ==================================================
-# ANALIZA AKTUALNEJ KOMPOZYCJI
-# ==================================================
-
-def render_current_composition():
-    """Analizuje rzeczywiste picki obu drużyn."""
-
+def analysis_panel():
     st.subheader("Aktualna kompozycja")
-
     try:
-
-        result = (
-            assistant.evaluate_current_composition()
-        )
-
-        blue_column, red_column = st.columns(2)
-
-        with blue_column:
-
-            render_team_statistics(
-                result,
-
-                "blue"
-            )
-
-        with red_column:
-
-            render_team_statistics(
-                result,
-
-                "red"
-            )
-
-        st.caption(
-            "Historyczne wyniki par bohaterów "
-            "nie dowodzą związku przyczynowego "
-            "ani przewagi w bezpośrednim matchupu."
-        )
-
-    except ValueError as error:
-
-        st.warning(str(error))
-
-
-# ==================================================
-# ANALIZA PLANOWANEJ KOMPOZYCJI
-# ==================================================
-
-def render_planned_composition():
-    """
-    Ocenia plan względem potencjalnych kompozycji
-    przeciwnika generowanych przez Beam Search.
-    """
-
-    st.subheader("Ocena planowanej kompozycji")
-
-    if assistant.plan.is_empty():
-
-        st.info(
-            "Najpierw zdefiniuj planowaną kompozycję."
-        )
-
+        result = a.evaluate_current_composition()
+        for side, col in zip(["blue", "red"], st.columns(2)):
+            with col:
+                statistics(result, side)
+    except ValueError as exc:
+        st.warning(str(exc))
+    st.subheader("Ocena planu")
+    if a.plan.is_empty() or not a.is_plan_compatible():
+        st.info("Zdefiniuj poprawny plan kompozycji.")
         return
-
-    if not assistant.is_plan_compatible():
-
-        st.warning(
-            "Najpierw popraw konflikty w planie."
-        )
-
-        return
-
-    scenario_count = st.slider(
-        "Liczba scenariuszy przeciwnika",
-
-        min_value=1,
-
-        max_value=10,
-
-        value=5,
-
-        key="plan_scenario_count"
-    )
-
-    if st.button(
-        "Przeanalizuj plan",
-
-        type="primary",
-
-        width="stretch"
-    ):
-
-        st.session_state.plan_evaluation = None
-
+    count = st.slider("Liczba scenariuszy", 1, 10, 5)
+    if st.button("Przeanalizuj plan", type="primary"):
+        s.plan_evaluation = None
         try:
-
-            with st.spinner(
-                "Generowanie kompozycji przeciwnika..."
-            ):
-
-                st.session_state.plan_evaluation = (
-                    assistant.evaluate_planned_composition(
-                        scenario_count=scenario_count
-                    )
-                )
-
-        except ValueError as error:
-
-            st.error(str(error))
-
-    result = st.session_state.plan_evaluation
-
-    if result is None:
-
-        return
-
-    summary = result["summary"]
-
-    if not result["complete"]:
-
-        st.warning(
-            "Plan nie zawiera jeszcze pełnej kompozycji."
-        )
-
-    if summary["scenario_count"] == 0:
-
-        st.warning(
-            "Nie udało się wygenerować poprawnego "
-            "scenariusza przeciwnika."
-        )
-
-        return
-
-    metric_1, metric_2, metric_3 = st.columns(3)
-
-    metric_1.metric(
-        "Średnia estymacja",
-
-        format_probability(
-            summary["average_win_probability"]
-        )
-    )
-
-    metric_2.metric(
-        "Najmniej korzystny scenariusz",
-
-        format_probability(
-            summary["minimum_win_probability"]
-        )
-    )
-
-    metric_3.metric(
-        "Najkorzystniejszy scenariusz",
-
-        format_probability(
-            summary["maximum_win_probability"]
-        )
-    )
-
-    st.caption(
-        f"Wygenerowano "
-        f"{summary['scenario_count']} scenariuszy. "
-        "Wyniki są eksperymentalnymi estymacjami, "
-        "a nie zweryfikowanymi szansami zwycięstwa."
-    )
-
-    for index, scenario in enumerate(
-        result["scenarios"],
-
-        start=1
-    ):
-
-        with st.expander(
-            f"Scenariusz {index} – "
-
-            f"{scenario['win_probability']:.2%}"
-        ):
-
-            columns = st.columns(5)
-
-            roles = scenario["opponent_roles"]
-
-            for position, column in zip(
-                POSITIONS,
-
-                columns
-            ):
-
-                with column:
-
-                    champion = roles.get(position)
-
-                    st.caption(
-                        role_label(position)
-                    )
-
-                    st.image(
-                        assets.get_icon(
-                            champion,
-
-                            size=120,
-
-                            border_color=RED_COLOR
-                            if assistant.own_side == "blue"
-                            else BLUE_COLOR
-                        ),
-
-                        width=90
-                    )
-
-                    st.markdown(
-                        f"**{champion or 'Brak'}**"
-                    )
-
-    st.divider()
-
-    render_team_statistics(
-        result["current_evaluation"],
-
-        assistant.own_side
-    )
+            with st.spinner("Generowanie scenariuszy..."):
+                s.plan_evaluation = a.evaluate_planned_composition(scenario_count=count)
+        except ValueError as exc:
+            st.error(str(exc))
+    result = s.plan_evaluation
+    if result:
+        summary = result["summary"]
+        if not result["complete"]:
+            st.warning("Plan nie zawiera pełnej kompozycji.")
+        if not summary["scenario_count"]:
+            st.warning("Brak poprawnych scenariuszy.")
+        else:
+            for col, key, title in zip(st.columns(3), ["average_win_probability", "minimum_win_probability", "maximum_win_probability"], ["Średnia", "Minimum", "Maksimum"]):
+                col.metric(title, pct(summary[key]))
+            st.caption(f"{summary['scenario_count']} scenariuszy; nie jest to przedział ufności.")
+            for i, scenario in enumerate(result["scenarios"], 1):
+                with st.expander(f"Scenariusz {i} • {pct(scenario['win_probability'])}"):
+                    for pos, col in zip(POSITIONS, st.columns(5)):
+                        champ = scenario["opponent_roles"].get(pos)
+                        col.image(assets.get_icon(champ, size=96), width=72)
+                        col.caption(f"{ROLES[pos]} • {champ or '—'}")
+        statistics(result["current_evaluation"], a.own_side)
 
 
-# ==================================================
-# PORÓWNYWANIE ALTERNATYWNYCH PICKÓW
-# ==================================================
-
-def render_comparison():
-    """
-    Porównuje aktualny plan z alternatywną
-    kompozycją różniącą się jednym bohaterem.
-    """
-
+def comparison_panel():
     st.subheader("Porównaj alternatywny pick")
-
-    plan = assistant.get_plan()
-
-    filled_positions = [
-        position
-
-        for position, champion in plan.items()
-
-        if champion is not None
-    ]
-
-    if not filled_positions:
-
-        st.info(
-            "Najpierw wybierz bohaterów w planie."
-        )
-
+    if not a.is_plan_compatible():
+        st.info("Popraw plan przed porównaniem.")
         return
-
-    if not assistant.is_plan_compatible():
-
-        st.warning(
-            "Najpierw popraw niezgodności planu."
-        )
-
+    plan = a.get_plan()
+    own = a.draft.get_team_picks(a.own_side)
+    positions = [p for p, c in plan.items() if c and c not in own]
+    if not positions:
+        st.info("Zaplanuj bohatera, który nie został jeszcze wybrany.")
         return
-
-    position = st.selectbox(
-        "Porównywana pozycja",
-
-        options=filled_positions,
-
-        format_func=role_label,
-
-        key="comparison_position"
-    )
-
-    original = plan[position]
-
-    own_picks = assistant.draft.get_team_picks(
-        assistant.own_side
-    )
-
-    if original in own_picks:
-
-        st.info(
-            "Bohater został już rzeczywiście wybrany. "
-            "Aby porównać jego alternatywę, trzeba "
-            "cofnąć odpowiedni pick."
-        )
-
-        return
-
-    unavailable = (
-        assistant.get_unavailable_champions()
-    )
-
-    planned = {
-        champion
-
-        for champion in plan.values()
-
-        if champion is not None
-    }
-
-    # Filtrujemy alternatywy niezgodne z planem.
+    pos = st.selectbox("Porównywana pozycja", positions, format_func=lambda p: ROLES[p])
+    original = plan[pos]
     alternatives = []
-
-    candidates = sorted(
-        manager.role_engine.get_champions_for_role(
-            position
-        )
-    )
-
-    for candidate in candidates:
-
-        if (
-            candidate == original
-
-            or candidate in unavailable
-
-            or candidate in planned
-        ):
-
+    for champ in sorted(manager.role_engine.get_champions_for_role(pos)):
+        if champ in a.get_unavailable_champions() or champ in plan.values():
             continue
-
-        candidate_plan = assistant.plan.clone()
-
+        copy = a.plan.clone()
         try:
-
-            candidate_plan.set_champion(
-                position,
-
-                candidate
-            )
-
-            if candidate_plan.is_compatible_with_draft(
-                assistant.draft
-            ):
-
-                alternatives.append(candidate)
-
+            copy.set_champion(pos, champ)
+            if copy.is_compatible_with_draft(a.draft):
+                alternatives.append(champ)
         except ValueError:
-
             continue
-
     if not alternatives:
-
-        st.warning(
-            "Brak dostępnych alternatyw."
-        )
-
+        st.info("Brak dostępnych alternatyw.")
         return
-
-    alternative = st.selectbox(
-        f"Alternatywa dla {original}",
-
-        alternatives,
-
-        key=f"alternative_{position}_{original}"
-    )
-
-    if st.button(
-        "Porównaj kompozycje",
-
-        type="primary",
-
-        width="stretch"
-    ):
-
-        st.session_state.comparison_result = None
-
+    alternative = st.selectbox(f"Alternatywa dla {original}", alternatives)
+    if st.button("Porównaj kompozycje", type="primary"):
+        s.comparison_result = None
         try:
-
-            with st.spinner(
-                "Porównywanie kompozycji..."
-            ):
-
-                st.session_state.comparison_result = (
-                    assistant.compare_planned_pick(
-                        position=position,
-
-                        alternative_champion=alternative,
-
-                        scenario_count=5
-                    )
-                )
-
-        except ValueError as error:
-
-            st.error(str(error))
-
-    result = st.session_state.comparison_result
-
-    if result is None:
-
-        return
-
-    # Nie pokazujemy wyników dla innej alternatywy
-    # niż aktualnie wybrana w formularzu.
-    if (
-        result["position"] != position
-
-        or result["alternative_champion"] != alternative
-    ):
-
-        st.info(
-            "Naciśnij przycisk, aby obliczyć "
-            "nowe porównanie."
-        )
-
-        return
-
-    if result["scenario_count"] == 0:
-
-        st.warning(
-            "Brak poprawnych wspólnych scenariuszy."
-        )
-
-        return
-
-    original_column, alternative_column = (
-        st.columns(2)
-    )
-
-    with original_column:
-
-        st.markdown(
-            f"### {result['original_champion']}"
-        )
-
-        st.image(
-            assets.get_icon(
-                result["original_champion"],
-
-                size=120,
-
-                border_color=GOLD_COLOR
-            ),
-
-            width=100
-        )
-
-        st.metric(
-            "Średnia estymacja",
-
-            format_probability(
-                result["average_original_probability"]
-            )
-        )
-
-    with alternative_column:
-
-        st.markdown(
-            f"### {result['alternative_champion']}"
-        )
-
-        st.image(
-            assets.get_icon(
-                result["alternative_champion"],
-
-                size=120
-            ),
-
-            width=100
-        )
-
-        st.metric(
-            "Średnia estymacja",
-
-            format_probability(
-                result["average_alternative_probability"]
-            ),
-
-            delta=format_difference(
-                result["win_difference_pp"]
-            )
-        )
-
-    rows = []
-
-    for index, comparison in enumerate(
-        result["comparisons"],
-
-        start=1
-    ):
-
-        rows.append({
-            "Scenariusz": index,
-
-            result["original_champion"]: (
-                format_probability(
-                    comparison["win_probability_a"]
-                )
-            ),
-
-            result["alternative_champion"]: (
-                format_probability(
-                    comparison["win_probability_b"]
-                )
-            ),
-
-            "Win difference": format_difference(
-                comparison["win_difference_pp"]
-            ),
-
-            "Synergy difference": format_difference(
-                comparison["synergy_difference_pp"]
-            ),
-
-            "Counter difference": format_difference(
-                comparison["counter_difference_pp"]
-            )
-        })
-
-    st.dataframe(
-        pd.DataFrame(rows),
-
-        width="stretch",
-
-        hide_index=True
-    )
-
-    st.caption(
-        result["model_warning"]
-    )
+            with st.spinner("Porównanie wspólnych scenariuszy..."):
+                s.comparison_result = a.compare_planned_pick(pos, alternative, scenario_count=5)
+        except ValueError as exc:
+            st.warning(str(exc))
+    result = s.comparison_result
+    if result and result["position"] == pos and result["alternative_champion"] == alternative:
+        if not result["scenario_count"]:
+            st.warning("Brak wspólnych scenariuszy.")
+            return
+        left, right = st.columns(2)
+        left.image(assets.get_icon(original, size=96), width=80)
+        left.metric(original, pct(result["average_original_probability"]))
+        right.image(assets.get_icon(alternative, size=96), width=80)
+        right.metric(alternative, pct(result["average_alternative_probability"]), pp(result["win_difference_pp"]))
+        st.dataframe(pd.DataFrame([
+            {"Scenariusz": i, original: pct(x["win_probability_a"]), alternative: pct(x["win_probability_b"]),
+             "Różnica": pp(x["win_difference_pp"]), "Synergia": pp(x["synergy_difference_pp"]),
+             "Counter": pp(x["counter_difference_pp"])}
+            for i, x in enumerate(result["comparisons"], 1)
+        ]), hide_index=True)
+        st.caption(result["model_warning"])
 
 
-# ==================================================
-# HISTORIA DRAFTU
-# ==================================================
-
-def render_history():
-    """Wyświetla chronologiczną historię decyzji."""
-
+def history_panel():
     st.subheader("Historia draftu")
+    st.dataframe(pd.DataFrame(a.draft.history), hide_index=True)
+    # Odtwarzamy wyłącznie dokonane ruchy w osobnej kopii draftu.
+    # Reset i undo unieważniają wykres, więc nie pokazuje cofniętych ruchów.
+    if st.button("Oblicz wykres estymacji"):
+        with st.spinner("Odtwarzanie kolejnych etapów..."):
+            replay = manager.create_draft(blue_first_pick=a.draft.blue_first_pick)
+            rows = []
+            p = manager.predict_win(replay)
+            rows.append({"Krok": 0, "Blue": p["blue"] * 100, "Red": p["red"] * 100})
+            for event in a.draft.history:
+                replay.apply_action(event["champion"])
+                p = manager.predict_win(replay)
+                rows.append({"Krok": replay.current_step, "Blue": p["blue"] * 100, "Red": p["red"] * 100})
+            s.win_history = rows
+    if s.win_history:
+        st.line_chart(pd.DataFrame(s.win_history).set_index("Krok"), color=[BLUE, RED])
+        st.caption("Estymacja modelu (%) dla kolejnych etapów; nie przyczynowy wpływ decyzji.")
 
-    history = assistant.draft.history
-
-    if not history:
-
-        st.info(
-            "Draft jeszcze się nie rozpoczął."
-        )
-
-        return
-
-    rows = []
-
-    for event in history:
-
-        rows.append({
-            "Krok": event["step"],
-
-            "Drużyna": event["side"].upper(),
-
-            "Akcja": event["action"].upper(),
-
-            "Bohater": event["champion"]
-        })
-
-    st.dataframe(
-        pd.DataFrame(rows),
-
-        hide_index=True,
-
-        width="stretch"
-    )
-
-
-# ==================================================
-# GŁÓWNY INTERFEJS APLIKACJI
-# ==================================================
 
 def main():
-    """
-    Główna funkcja odpowiedzialna za rozmieszczenie
-    wszystkich elementów interfejsu.
-    """
-
-    render_sidebar()
-
-    render_header()
-
-    render_win_estimation()
-
-    render_current_turn()
-
-    # Główny widok draftu:
-    # Blue Team | Champion Pool | Red Team
-    blue_column, pool_column, red_column = (
-    st.columns(
-        [2, 6, 2],
-        gap="medium"
-    )
-)
-
-    with blue_column:
-
-        render_team("blue")
-
-    with pool_column:
-
-        render_champion_pool()
-
-    with red_column:
-
-        render_team("red")
-
+    sidebar()
+    header()
+    plan_strip()
+    blue, pool, red = st.columns([2, 6, 2], gap="medium")
+    with blue:
+        team_panel("blue")
+    with pool:
+        champion_pool()
+    with red:
+        team_panel("red")
+    with st.container(border=True):
+        st.markdown("**Obsadzenie pozycji przeciwnika**")
+        opponent_role_summary()
+    recommendations()
     st.divider()
-
-    # Dolny panel zawiera wszystkie narzędzia
-    # analityczne naszego asystenta.
-    (
-        plan_tab,
-
-        recommendations_tab,
-
-        opponent_tab,
-
-        analysis_tab,
-
-        comparison_tab,
-
-        history_tab
-
-    ) = st.tabs([
-        "Plan kompozycji",
-
-        "Rekomendacje",
-
-        "Intencje przeciwnika",
-
-        "Analiza kompozycji",
-
-        "Porównaj picki",
-
-        "Historia draftu"
-    ])
-
-    with plan_tab:
-
-        render_draft_plan()
-
-    with recommendations_tab:
-
-        render_recommendations()
-
-    with opponent_tab:
-
-        render_opponent_roles()
-
-        st.divider()
-
-        render_opponent_predictions()
-
-    with analysis_tab:
-
-        render_current_composition()
-
-        st.divider()
-
-        render_planned_composition()
-
-    with comparison_tab:
-
-        render_comparison()
-
-    with history_tab:
-
-        render_history()
-
+    tabs = st.tabs(["Plan", "Intencje przeciwnika", "Analiza", "Porównaj picki", "Historia"])
+    for tab, render in zip(tabs, [plan_editor, opponent_panel, analysis_panel, comparison_panel, history_panel]):
+        with tab:
+            render()
     st.divider()
-
-    st.caption(
-        "LoL Draft Assistant — projekt edukacyjny. "
-        "Portrety bohaterów pochodzą z Riot Data Dragon. "
-        "Projekt nie jest oficjalnym produktem Riot Games."
-    )
+    st.caption("Projekt edukacyjny • Portrety: Riot Data Dragon • Nie jest oficjalnym produktem Riot Games.")
 
 
 if __name__ == "__main__":
-
     main()
