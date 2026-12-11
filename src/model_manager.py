@@ -8,6 +8,7 @@ from scipy.sparse import hstack, csr_matrix
 
 from src.champion_statistics import ChampionStatistics
 from src.draft_intent import DraftIntentPredictor
+from src.role_engine import RoleEngine
 
 from src.draft_state import (
     DraftState,
@@ -18,26 +19,11 @@ from src.draft_state import (
 
 class ModelManager:
     """
-    Centralny moduł zarządzający modelami uczenia maszynowego.
-
-    Odpowiada za:
-    - wczytywanie zapisanych modeli,
-    - sprawdzanie zgodności ich konfiguracji,
-    - przygotowywanie danych wejściowych,
-    - wykonywanie predykcji,
-    - udostępnianie historycznych statystyk bohaterów.
-
-    Pozostałe moduły aplikacji korzystają z ModelManager,
-    zamiast samodzielnie komunikować się z modelami ML.
+    Centralny moduł zarządzający modelami ML,
+    statystykami oraz analizą pozycji bohaterów.
     """
 
     def __init__(self, models_dir=None):
-        """
-        Wczytuje wszystkie modele oraz statystyki.
-
-        models_dir pozwala opcjonalnie wskazać inny katalog
-        zawierający zapisane modele.
-        """
 
         if models_dir is None:
             models_dir = (
@@ -47,7 +33,7 @@ class ModelManager:
 
         self.models_dir = Path(models_dir)
 
-        # Wczytanie pakietów trzech podstawowych modeli.
+        # Wczytanie zapisanych modeli.
         self.win_bundle = self.load_bundle(
             "win_predictor.joblib"
         )
@@ -60,13 +46,11 @@ class ModelManager:
             "ban_predictor.joblib"
         )
 
-        # Pobranie wytrenowanych klasyfikatorów.
         self.win_model = self.win_bundle["model"]
         self.pick_model = self.pick_bundle["model"]
         self.ban_model = self.ban_bundle["model"]
 
-        # Draft Intent posiada własną klasę odpowiedzialną
-        # za wybieranie odpowiednich modeli hybrydowych.
+        # Hybrydowy predyktor przyszłych picków.
         self.draft_intent = DraftIntentPredictor(
             model_path=(
                 self.models_dir
@@ -74,23 +58,22 @@ class ModelManager:
             )
         )
 
-        # Wspólna lista bohaterów i ich pozycji.
         self.champions = self.win_bundle["champions"]
-
-        self.champion_roles = self.win_bundle[
-            "champion_roles"
-        ]
-
-        # Statystyki obliczone wyłącznie na danych treningowych.
+        self.champion_roles = self.win_bundle["champion_roles"]
         self.statistics = self.win_bundle["statistics"]
 
+        # Moduł historycznych statystyk.
         self.champion_statistics = ChampionStatistics(
             statistics=self.statistics,
             alpha=self.win_bundle["smoothing_alpha"],
             prior=self.win_bundle["smoothing_prior"]
         )
 
-        # Sprawdzenie zgodności wszystkich modeli.
+        # Silnik analizowania pozycji bohaterów.
+        self.role_engine = RoleEngine(
+            self.champion_roles
+        )
+
         self.validate_bundles()
 
     # ==================================================
@@ -98,12 +81,7 @@ class ModelManager:
     # ==================================================
 
     def load_bundle(self, filename):
-        """
-        Wczytuje pakiet modelu zapisany przy użyciu joblib.
-
-        Pakiet może zawierać zarówno klasyfikator,
-        jak i dodatkowe dane potrzebne do predykcji.
-        """
+        """Wczytuje zapisany pakiet modelu."""
 
         path = self.models_dir / filename
 
@@ -116,8 +94,7 @@ class ModelManager:
 
     def validate_bundles(self):
         """
-        Sprawdza, czy wszystkie modele korzystają z tych
-        samych bohaterów, pozycji i kolejności draftu.
+        Sprawdza zgodność konfiguracji wszystkich modeli.
         """
 
         bundles = {
@@ -129,8 +106,6 @@ class ModelManager:
 
         for model_name, bundle in bundles.items():
 
-            # Porównujemy zbiory, ponieważ kolejność
-            # bohaterów na listach nie ma tutaj znaczenia.
             if set(bundle["champions"]) != set(
                 self.champions
             ):
@@ -138,17 +113,9 @@ class ModelManager:
                     f"{model_name}: niezgodne listy bohaterów"
                 )
 
-            # Draft Intent nie musi przechowywać kolejności
-            # draftu, ponieważ otrzymuje gotowy DraftState.
-            if "draft_order" in bundle:
-                if list(bundle["draft_order"]) != DRAFT_ORDER:
-                    raise ValueError(
-                        f"{model_name}: niezgodna kolejność draftu"
-                    )
-
-            elif model_name != "Draft Intent Predictor":
+            if list(bundle["draft_order"]) != DRAFT_ORDER:
                 raise ValueError(
-                    f"{model_name}: brak kolejności draftu"
+                    f"{model_name}: niezgodna kolejność draftu"
                 )
 
             if bundle["champion_roles"] != self.champion_roles:
@@ -157,12 +124,7 @@ class ModelManager:
                 )
 
     def get_model_info(self):
-        """
-        Zwraca informacje o wykorzystywanych modelach.
-
-        Informacje te będzie można wyświetlić w interfejsie
-        aplikacji, np. w zakładce dotyczącej modeli ML.
-        """
+        """Zwraca informacje o wykorzystywanych modelach."""
 
         return {
             "win": {
@@ -196,13 +158,7 @@ class ModelManager:
     # ==================================================
 
     def create_draft(self, blue_first_pick=True):
-        """
-        Tworzy nowy, pusty draft.
-
-        blue_first_pick:
-            True  - Blue rozpoczyna draft.
-            False - Red rozpoczyna draft.
-        """
+        """Tworzy nowy, pusty draft."""
 
         return DraftState(
             champions=self.champions,
@@ -220,22 +176,17 @@ class ModelManager:
         probabilities
     ):
         """
-        Zeruje prawdopodobieństwa bohaterów, którzy zostali
-        już wybrani lub zbanowani.
-
-        Następnie normalizuje pozostałe prawdopodobieństwa,
-        aby ich suma ponownie wynosiła 1.
+        Usuwa niedostępnych bohaterów z rozkładu
+        prawdopodobieństwa i normalizuje wyniki.
         """
 
         unavailable = draft.get_unavailable_champions()
 
-        # Kopia tablicy zabezpiecza oryginalne wyniki modelu.
         filtered = np.array(
             probabilities,
             dtype=float
         ).copy()
 
-        # Maska logiczna określa dostępność każdej klasy.
         available_mask = np.array([
             champion not in unavailable
             for champion in classes
@@ -254,25 +205,16 @@ class ModelManager:
                     "Brak dostępnych klas modelu"
                 )
 
-            # Rozkład jednostajny w sytuacji, gdy model
-            # przypisał wszystkim dostępnym klasom zero.
             filtered[available_mask] = (
                 1.0 / available_mask.sum()
             )
 
         return filtered
 
-    def predict_action(
-        self,
-        model,
-        draft,
-        top_k=10
-    ):
+    def predict_action(self, model, draft, top_k=10):
         """
-        Wspólna metoda wykonująca predykcję picku lub bana.
-
-        Zwraca ranking najbardziej prawdopodobnych
-        bohaterów dla aktualnego ruchu w drafcie.
+        Wspólna metoda predykcji następnego picku
+        lub bana.
         """
 
         if draft.is_finished():
@@ -285,7 +227,6 @@ class ModelManager:
                 "top_k musi być większe od zera"
             )
 
-        # Przygotowanie danych zgodnych z notebookiem.
         input_data = pd.DataFrame([
             draft.to_action_input()
         ])
@@ -309,16 +250,13 @@ class ModelManager:
                 "champion": champion,
                 "probability": float(probability)
             }
-
             for champion, probability in zip(
                 classes,
                 probabilities
             )
-
             if champion not in unavailable
         ]
 
-        # Sortowanie malejąco według prawdopodobieństwa.
         predictions.sort(
             key=lambda item: (
                 -item["probability"],
@@ -329,12 +267,7 @@ class ModelManager:
         return predictions[:top_k]
 
     def predict_pick(self, draft, top_k=10):
-        """
-        Przewiduje następnego picka.
-
-        Metoda może zostać wywołana wyłącznie wtedy,
-        gdy następna akcja draftu jest pickiem.
-        """
+        """Przewiduje następnego picka."""
 
         next_action = draft.get_next_action()
 
@@ -356,10 +289,8 @@ class ModelManager:
         """
         Przewiduje następnego bana.
 
-        Ban Predictor pozostaje modelem pomocniczym,
-        przydatnym m.in. podczas symulowania draftu.
-
-        Predykcja bana nie jest rekomendacją bana.
+        Model pozostaje pomocniczym narzędziem
+        wykorzystywanym podczas symulacji draftu.
         """
 
         next_action = draft.get_next_action()
@@ -379,10 +310,7 @@ class ModelManager:
         )
 
     def predict_next_action(self, draft, top_k=10):
-        """
-        Automatycznie wybiera Pick Predictor lub
-        Ban Predictor na podstawie następnego ruchu.
-        """
+        """Automatycznie wybiera model następnego ruchu."""
 
         next_action = draft.get_next_action()
 
@@ -390,15 +318,9 @@ class ModelManager:
             return []
 
         if next_action["action"] == "pick":
-            return self.predict_pick(
-                draft,
-                top_k
-            )
+            return self.predict_pick(draft, top_k)
 
-        return self.predict_ban(
-            draft,
-            top_k
-        )
+        return self.predict_ban(draft, top_k)
 
     # ==================================================
     # DRAFT INTENT PREDICTOR
@@ -412,15 +334,7 @@ class ModelManager:
         top_k=5,
         allowed_champions=None
     ):
-        """
-        Przewiduje przyszłych bohaterów na jednej pozycji.
-
-        W przeciwieństwie do Pick Predictor metoda może
-        działać również podczas fazy banowania.
-
-        allowed_champions pozwala ograniczyć kandydatów,
-        np. na podstawie przyszłego RoleEngine.
-        """
+        """Przewiduje przyszłe picki na jednej pozycji."""
 
         return self.draft_intent.predict_position(
             draft=draft,
@@ -438,17 +352,7 @@ class ModelManager:
         positions=None,
         allowed_by_position=None
     ):
-        """
-        Przewiduje potencjalne wybory wskazanej drużyny
-        na wszystkich lub wybranych pozycjach.
-
-        positions:
-            Opcjonalna lista analizowanych pozycji.
-
-        allowed_by_position:
-            Opcjonalny słownik dostępnych bohaterów
-            dla każdej pozycji.
-        """
+        """Przewiduje przyszłe picki wskazanej drużyny."""
 
         return self.draft_intent.predict_team(
             draft=draft,
@@ -466,15 +370,7 @@ class ModelManager:
         positions=None,
         allowed_by_position=None
     ):
-        """
-        Przewiduje przyszłe wybory przeciwnika.
-
-        Użytkownik podaje własną stronę draftu.
-        Draft Intent automatycznie analizuje drugą stronę.
-
-        Metoda będzie wykorzystywana przede wszystkim
-        przez silnik rekomendowania banów.
-        """
+        """Przewiduje przyszłe picki przeciwnika."""
 
         return self.draft_intent.predict_opponent(
             draft=draft,
@@ -485,21 +381,212 @@ class ModelManager:
         )
 
     # ==================================================
-    # WIN PREDICTOR - PRZYGOTOWANIE DANYCH
+    # ROLE ENGINE - ANALIZA KOMPOZYCJI
+    # ==================================================
+
+    def analyze_team_roles(
+        self,
+        draft,
+        side,
+        locked_roles=None
+    ):
+        """
+        Analizuje aktualne przypisania bohaterów
+        wskazanej drużyny do pozycji.
+        """
+
+        self.role_engine.validate_side(side)
+
+        picks = draft.get_team_picks(side)
+
+        return self.role_engine.analyze_roles(
+            picks,
+            locked_roles
+        )
+
+    def analyze_opponent_roles(
+        self,
+        draft,
+        own_side,
+        locked_roles=None
+    ):
+        """Analizuje aktualne pozycje przeciwnika."""
+
+        opponent_side = self.role_engine.get_opponent_side(
+            own_side
+        )
+
+        return self.analyze_team_roles(
+            draft=draft,
+            side=opponent_side,
+            locked_roles=locked_roles
+        )
+
+    def get_compatible_picks(
+        self,
+        draft,
+        side,
+        locked_roles=None
+    ):
+        """
+        Zwraca dostępnych bohaterów pasujących
+        do aktualnej kompozycji drużyny.
+        """
+
+        return self.role_engine.get_compatible_picks(
+            draft=draft,
+            side=side,
+            locked_roles=locked_roles
+        )
+
+    def get_compatible_bans(
+        self,
+        draft,
+        side,
+        planned_champions=None,
+        opponent_locked_roles=None
+    ):
+        """
+        Zwraca potencjalnych kandydatów do zbanowania,
+        uwzględniając pozycje przeciwnika oraz nasz plan.
+        """
+
+        return self.role_engine.get_compatible_bans(
+            draft=draft,
+            side=side,
+            planned_champions=planned_champions,
+            opponent_locked_roles=opponent_locked_roles
+        )
+
+    # ==================================================
+    # DRAFT INTENT + ROLE ENGINE
+    # ==================================================
+
+    def predict_role_aware_team_intent(
+        self,
+        draft,
+        side,
+        top_k=5,
+        locked_roles=None
+    ):
+        """
+        Przewiduje przyszłe picki z uwzględnieniem
+        aktualnej kompozycji drużyny.
+
+        Analizuje wyłącznie potencjalnie wolne pozycje
+        oraz bohaterów, których można do nich przypisać.
+
+        Zwraca również informację o poprawności analizy,
+        aby odróżnić brak wolnych pozycji od sytuacji,
+        w której nie udało się rozpoznać kompozycji.
+        """
+
+        self.role_engine.validate_side(side)
+
+        if top_k < 1:
+            raise ValueError(
+                "top_k musi być większe od zera"
+            )
+
+        analysis = self.analyze_team_roles(
+            draft=draft,
+            side=side,
+            locked_roles=locked_roles
+        )
+
+        # Nie udało się znaleźć poprawnego przypisania.
+        # Nie interpretujemy tego jako braku zagrożeń.
+        if not analysis["valid"]:
+            return {
+                "side": side,
+                "valid": False,
+                "status": "invalid_composition",
+                "role_analysis": analysis,
+                "predictions": {}
+            }
+
+        # Po zakończeniu draftu nie ma przyszłych picków.
+        if draft.is_finished():
+            return {
+                "side": side,
+                "valid": True,
+                "status": "finished",
+                "role_analysis": analysis,
+                "predictions": {}
+            }
+
+        # Przygotowanie kandydatów dla każdej pozycji.
+        allowed_by_position = (
+            self.role_engine.get_allowed_by_position(
+                draft=draft,
+                side=side,
+                locked_roles=locked_roles
+            )
+        )
+
+        positions = list(
+            allowed_by_position.keys()
+        )
+
+        # Drużyna posiada już kompletną kompozycję.
+        if not positions:
+            return {
+                "side": side,
+                "valid": True,
+                "status": "complete_composition",
+                "role_analysis": analysis,
+                "predictions": {}
+            }
+
+        # Predykcja wyłącznie dla dostępnych pozycji.
+        predictions = self.predict_team_intent(
+            draft=draft,
+            side=side,
+            top_k=top_k,
+            positions=positions,
+            allowed_by_position=allowed_by_position
+        )
+
+        return {
+            "side": side,
+            "valid": True,
+            "status": "active",
+            "role_analysis": analysis,
+            "predictions": predictions
+        }
+
+    def predict_role_aware_opponent_intent(
+        self,
+        draft,
+        own_side,
+        top_k=5,
+        opponent_locked_roles=None
+    ):
+        """
+        Przewiduje przyszłe picki przeciwnika,
+        uwzględniając jego aktualną kompozycję.
+
+        Metoda będzie wykorzystywana przez BanEngine.
+        """
+
+        opponent_side = self.role_engine.get_opponent_side(
+            own_side
+        )
+
+        return self.predict_role_aware_team_intent(
+            draft=draft,
+            side=opponent_side,
+            top_k=top_k,
+            locked_roles=opponent_locked_roles
+        )
+
+    # ==================================================
+    # WIN PREDICTOR - KODOWANIE DRAFTU
     # ==================================================
 
     def encode_win_draft(self, draft):
         """
         Koduje aktualny draft za pomocą Multi-Hot Encoding.
-
-        Osobno kodujemy:
-        - picki Blue,
-        - picki Red,
-        - bany Blue,
-        - bany Red.
-
-        Na końcu dodajemy numer etapu oraz informację
-        o drużynie posiadającej first pick.
         """
 
         state = draft.to_win_input()
@@ -507,7 +594,6 @@ class ModelManager:
         encoded_groups = []
 
         draft_groups = self.win_bundle["draft_groups"]
-
         encoders = self.win_bundle["multi_hot_encoders"]
 
         for group_name, columns in draft_groups.items():
@@ -518,15 +604,10 @@ class ModelManager:
                 encoder.classes_
             )
 
-            # Pomijamy puste miejsca i bohaterów,
-            # których encoder nie zna z treningu.
             champions = [
                 state[column]
-
                 for column in columns
-
                 if state[column] != EMPTY
-
                 and state[column] in known_champions
             ]
 
@@ -545,7 +626,6 @@ class ModelManager:
             csr_matrix(numeric_data)
         )
 
-        # Macierz rzadka ogranicza wykorzystanie pamięci.
         return hstack(
             encoded_groups,
             format="csr"
@@ -553,15 +633,7 @@ class ModelManager:
 
     def encode_win_statistics(self, draft):
         """
-        Oblicza dodatkowe cechy statystyczne:
-
-        - historyczne win rate bohaterów,
-        - synergie pomiędzy bohaterami,
-        - wyniki przeciwko bohaterom przeciwnika,
-        - liczebność prób historycznych.
-
-        Następnie skaluje dane przy użyciu scalera
-        zapisanego podczas treningu.
+        Oblicza i skaluje dodatkowe cechy statystyczne.
         """
 
         features = (
@@ -573,7 +645,6 @@ class ModelManager:
             "stat_feature_columns"
         ]
 
-        # Zachowujemy dokładną kolejność cech treningowych.
         feature_data = pd.DataFrame(
             [features],
             columns=columns
@@ -581,8 +652,6 @@ class ModelManager:
 
         scaler = self.win_bundle["stat_scaler"]
 
-        # Scaler był trenowany na tablicy NumPy,
-        # dlatego przekazujemy dane w takim samym formacie.
         scaled_features = scaler.transform(
             feature_data.to_numpy(dtype=float)
         )
@@ -591,10 +660,7 @@ class ModelManager:
 
     def prepare_win_features(self, draft):
         """
-        Łączy zakodowany draft z cechami statystycznymi.
-
-        Aktualny model oczekuje 692 cech:
-        680 cech draftu oraz 12 cech statystycznych.
+        Łączy cechy draftu i cechy statystyczne.
         """
 
         draft_features = self.encode_win_draft(
@@ -613,7 +679,6 @@ class ModelManager:
             format="csr"
         )
 
-        # Kontrola zgodności danych z wytrenowanym modelem.
         if features.shape[1] != self.win_model.n_features_in_:
             raise ValueError(
                 "Niepoprawna liczba cech Win Predictor"
@@ -629,12 +694,8 @@ class ModelManager:
         """
         Szacuje prawdopodobieństwo zwycięstwa obu drużyn.
 
-        Klasa 1 oznacza zwycięstwo Blue.
-        Klasa 0 oznacza zwycięstwo Red.
-
-        Wynik jest pomocniczym sygnałem statystycznym,
-        a nie gwarancją zwycięstwa ani dokładnym pomiarem
-        wpływu pojedynczego bohatera na wynik meczu.
+        Wynik stanowi pomocniczy sygnał statystyczny,
+        a nie gwarancję zwycięstwa.
         """
 
         features = self.prepare_win_features(
