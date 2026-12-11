@@ -217,8 +217,7 @@ class DraftIntentPredictor:
         Oblicza rozkład prawdopodobieństwa na podstawie
         historycznej popularności bohaterów na danej pozycji.
 
-        Wygładzanie Laplace'a (+1) zapobiega występowaniu
-        zerowych prawdopodobieństw dla znanych klas.
+        Częstotliwości są normalizowane tak jak w notebooku.
         """
 
         classes = np.asarray(
@@ -235,7 +234,7 @@ class DraftIntentPredictor:
             dtype=float
         )
 
-        probabilities = counts + 1.0
+        probabilities = counts.copy()
 
         probabilities /= probabilities.sum()
 
@@ -351,94 +350,66 @@ class DraftIntentPredictor:
 
         return classes, probabilities, model_name
 
-    def filter_probabilities(self, draft, classes, probabilities):
-        """
-        Usuwa z rozkładu prawdopodobieństwa bohaterów,
-        którzy zostali już wybrani lub zbanowani.
+    def filter_probabilities(
+        self, draft, classes, probabilities, allowed_champions=None
+    ):
+        """Filtruje niedostępne klasy i normalizuje pozostałe wyniki.
 
-        Pozostałe prawdopodobieństwa są normalizowane,
-        aby ich suma ponownie wynosiła 1.
+        None oznacza brak dodatkowego ograniczenia, a pusty zbiór
+        oznacza brak dozwolonych kandydatów.
         """
-
         unavailable = draft.get_unavailable_champions()
+        allowed = set(draft.champions) - set(unavailable)
 
-        probabilities = np.asarray(
-            probabilities,
-            dtype=float
-        ).copy()
+        if allowed_champions is not None:
+            allowed.intersection_update(allowed_champions)
 
+        probabilities = np.asarray(probabilities, dtype=float).copy()
         available_mask = np.asarray(
-            [
-                champion not in unavailable
-                and champion in draft.champions
-                for champion in classes
-            ],
-            dtype=bool
+            [champion in allowed for champion in classes], dtype=bool
         )
-
         probabilities[~available_mask] = 0.0
 
-        # Nie ma dostępnych bohaterów z klas modelu.
         if not available_mask.any():
             return probabilities
 
         total = probabilities.sum()
-
         if total > 0:
             probabilities /= total
-
         else:
-            # Awaryjny rozkład jednostajny.
-            probabilities[available_mask] = (
-                1.0 / available_mask.sum()
-            )
+            # Awaryjny rozkład wyłącznie wśród dozwolonych klas.
+            probabilities[available_mask] = 1.0 / available_mask.sum()
 
         return probabilities
 
-    def predict_position(self, draft, side, position, top_k=5):
-        """
-        Przewiduje przyszłe picki na jednej pozycji.
+    def predict_position(
+        self, draft, side, position, top_k=5, allowed_champions=None
+    ):
+        """Przewiduje przyszłe picki na jednej pozycji.
 
-        Wyniki są sortowane malejąco według
-        prawdopodobieństwa wyboru bohatera.
+        Ograniczenia stosujemy przed sortowaniem i wyborem top_k.
+        Prawdopodobieństwa dotyczą pozostałych dozwolonych klas.
         """
-
         if position not in self.positions:
             raise ValueError(f"Niepoprawna pozycja: {position}")
-
         if side not in SIDES:
             raise ValueError(f"Niepoprawna drużyna: {side}")
-
         if top_k < 1:
             raise ValueError("top_k musi być większe od zera")
-
         if draft.is_finished():
             return []
 
-        classes, probabilities, model_name = (
-            self.predict_probabilities(
-                draft,
-                side,
-                position
-            )
+        classes, probabilities, model_name = self.predict_probabilities(
+            draft, side, position
         )
-
         probabilities = self.filter_probabilities(
-            draft,
-            classes,
-            probabilities
+            draft, classes, probabilities, allowed_champions
         )
 
         predictions = []
-
-        for champion, probability in zip(
-            classes,
-            probabilities
-        ):
-
+        for champion, probability in zip(classes, probabilities):
             if probability <= 0:
                 continue
-
             predictions.append({
                 "champion": str(champion),
                 "position": position,
@@ -448,46 +419,53 @@ class DraftIntentPredictor:
                 "model": model_name
             })
 
-        # Przy identycznym prawdopodobieństwie
-        # sortujemy alfabetycznie.
-        predictions.sort(
-            key=lambda item: (
-                -item["probability"],
-                item["champion"]
-            )
-        )
-
+        predictions.sort(key=lambda item: (
+            -item["probability"], item["champion"]
+        ))
         return predictions[:top_k]
 
-    def predict_team(self, draft, side, top_k=5):
-        """
-        Przewiduje potencjalne przyszłe picki
-        analizowanej drużyny na wszystkich pozycjach.
-        """
+    def predict_team(
+        self, draft, side, top_k=5, positions=None,
+        allowed_by_position=None
+    ):
+        """Przewiduje picki na wszystkich lub wybranych pozycjach.
 
+        allowed_by_position mapuje pozycje na dozwolonych bohaterów.
+        Brak klucza oznacza brak dodatkowego ograniczenia dla roli.
+        Pusta lista pozycji oznacza, że nie analizujemy żadnej roli.
+        """
         if side not in SIDES:
             raise ValueError(f"Niepoprawna drużyna: {side}")
+        if top_k < 1:
+            raise ValueError("top_k musi być większe od zera")
+
+        selected = self.positions if positions is None else list(positions)
+        restrictions = {} if allowed_by_position is None else allowed_by_position
+
+        for position in list(selected) + list(restrictions):
+            if position not in self.positions:
+                raise ValueError(f"Niepoprawna pozycja: {position}")
 
         return {
             position: self.predict_position(
                 draft=draft,
                 side=side,
                 position=position,
-                top_k=top_k
+                top_k=top_k,
+                allowed_champions=restrictions.get(position)
             )
-            for position in self.positions
+            for position in selected
         }
 
-    def predict_opponent(self, draft, own_side, top_k=5):
-        """
-        Przewiduje przyszłe picki przeciwnika
-        z perspektywy naszej drużyny.
-        """
-
-        opponent_side = self.get_opponent_side(own_side)
-
+    def predict_opponent(
+        self, draft, own_side, top_k=5, positions=None,
+        allowed_by_position=None
+    ):
+        """Analizuje przeciwnika, przekazując ograniczenia pozycji."""
         return self.predict_team(
             draft=draft,
-            side=opponent_side,
-            top_k=top_k
+            side=self.get_opponent_side(own_side),
+            top_k=top_k,
+            positions=positions,
+            allowed_by_position=allowed_by_position
         )
