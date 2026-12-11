@@ -8,6 +8,8 @@ from src.model_manager import ModelManager
 from src.draft_assistant import DraftAssistant
 from src.champion_assets import ChampionAssets
 from src.draft_state import POSITIONS
+from src.database import DraftDatabase
+import sqlite3
 
 st.set_page_config(page_title="LoL Draft Assistant", page_icon="⚔️", layout="wide")
 BLUE, RED, GOLD, GREEN = "#3995F9", "#EF5350", "#C8AA6E", "#4ADE80"
@@ -26,13 +28,33 @@ def load_assets():
     return ChampionAssets()
 
 
+@st.cache_resource
+def load_database():
+    return DraftDatabase()
+
+
 manager, assets = load_manager(), load_assets()
+db = load_database()
 # Stan draftu jest osobny dla każdej sesji, modele pozostają w cache.
 if "assistant" not in st.session_state:
     st.session_state.assistant = DraftAssistant(manager=manager)
 
 a = st.session_state.assistant
 s = st.session_state
+if "db_session_id" not in s:
+    s.db_session_id = db.create_session(a.own_side, a.draft.blue_first_pick)
+
+
+def save_analysis(kind, result, **parameters):
+    """Zapisujemy stan dokładnie z chwili analizy, nie przy każdym rerun."""
+    inputs = a.get_state()
+    inputs["locked_plan_positions"] = a.plan.get_locked_positions()
+    inputs["parameters"] = parameters
+    try:
+        db.save_prediction(s.db_session_id, a.draft.current_step, kind, inputs, result)
+    except (sqlite3.Error, TypeError, ValueError) as exc:
+        st.warning(f"Nie udało się zapisać analizy: {exc}")
+
 for key, value in {
     "selected_champion": None, "recommendations": None, "rec_position": None,
     "opponent_predictions": None, "plan_evaluation": None, "comparison_result": None,
@@ -103,6 +125,7 @@ def undo():
 
 def reset(side, first, keep):
     a.reset(own_side=side, blue_first_pick=first == "blue", keep_plan=keep)
+    s.db_session_id = db.create_session(a.own_side, a.draft.blue_first_pick)
     select(None)
     invalidate()
     s.widget_revision += 1
@@ -131,6 +154,10 @@ def sidebar():
 def header():
     st.html('<div class="main-title">LOL DRAFT ASSISTANT</div><div class="subtitle">COMPOSITION ANALYSIS • MACHINE LEARNING • DRAFT RECOMMENDATIONS</div>')
     p = a.predict_win()
+    win_key = (s.db_session_id, tuple(a.draft.state.items()))
+    if s.get("last_saved_win") != win_key:
+        save_analysis("win", p)
+        s.last_saved_win = win_key
     b, r = p["blue"] * 100, p["red"] * 100
     st.html(f'<div class="win-bar"><div class="blue-bar" style="width:{b:.4f}%">BLUE {b:.1f}%</div><div class="red-bar" style="width:{r:.4f}%">{r:.1f}% RED</div></div>')
     st.caption("Eksperymentalna estymacja • test ROC AUC: 0,504 • wynik pomocniczy, nie potwierdzona szansa wygranej.")
@@ -227,6 +254,7 @@ def selected_panel():
                 try:
                     with st.spinner("Analiza bana..."):
                         s.ban_evaluation = a.evaluate_ban(champ)
+                        save_analysis("ban_evaluation", s.ban_evaluation, champion=champ)
                 except ValueError as exc:
                     st.warning(str(exc))
             result = s.ban_evaluation
@@ -273,6 +301,7 @@ def recommendations():
             start = time.perf_counter()
             with st.spinner("Obliczanie rekomendacji..."):
                 s.recommendations = a.recommend_next_action(top_k=10, position=position)
+                save_analysis(action["action"] + "_recommendations", s.recommendations, top_k=10, position=position)
             s.rec_time = time.perf_counter() - start
             st.rerun()
         except ValueError as exc:
@@ -379,6 +408,7 @@ def opponent_panel():
     if st.button("Przewiduj picki przeciwnika", disabled=a.is_finished(), type="primary"):
         try:
             s.opponent_predictions = a.predict_opponent(top_k=5)
+            save_analysis("opponent_intent", s.opponent_predictions, top_k=5)
         except ValueError as exc:
             st.warning(str(exc))
     result = s.opponent_predictions
@@ -395,7 +425,9 @@ def opponent_panel():
                         st.write(f"{item['champion']} • {pct(item['probability'])}")
     if a.get_next_action() and not a.is_own_turn() and a.get_next_action()["action"] == "pick":
         if st.button("Przewiduj następny pick"):
-            st.dataframe(pd.DataFrame(a.predict_opponent_next_pick(top_k=10)), hide_index=True)
+            next_pick = a.predict_opponent_next_pick(top_k=10)
+            save_analysis("opponent_next_pick", next_pick, top_k=10)
+            st.dataframe(pd.DataFrame(next_pick), hide_index=True)
 
 
 def statistics(result, side):
@@ -439,6 +471,7 @@ def analysis_panel():
         try:
             with st.spinner("Generowanie scenariuszy..."):
                 s.plan_evaluation = a.evaluate_planned_composition(scenario_count=count)
+                save_analysis("plan_evaluation", s.plan_evaluation, scenario_count=count)
         except ValueError as exc:
             st.error(str(exc))
     result = s.plan_evaluation
@@ -494,6 +527,7 @@ def comparison_panel():
         try:
             with st.spinner("Porównanie wspólnych scenariuszy..."):
                 s.comparison_result = a.compare_planned_pick(pos, alternative, scenario_count=5)
+                save_analysis("pick_comparison", s.comparison_result, position=pos, alternative=alternative, scenario_count=5)
         except ValueError as exc:
             st.warning(str(exc))
     result = s.comparison_result
@@ -536,6 +570,36 @@ def history_panel():
         st.caption("Estymacja modelu (%) dla kolejnych etapów; nie przyczynowy wpływ decyzji.")
 
 
+def database_history_panel():
+    """Historia jest odczytywana z dysku, również po restarcie Streamlit."""
+    st.subheader("Zapisane analizy — SQLite")
+    sessions = db.list_sessions()
+    if not sessions:
+        st.info("Brak zapisanych draftów.")
+        return
+    by_id = {row["id"]: row for row in sessions}
+    session_id = st.selectbox("Draft", list(by_id),
+        format_func=lambda key: (
+            f"{by_id[key]['created_at']} UTC | {by_id[key]['own_side'].upper()} | "
+            f"{by_id[key]['prediction_count']} analiz | {key[:8]}"
+        ))
+    records = db.get_predictions(session_id)
+    if not records:
+        st.info("Brak analiz dla tego draftu.")
+        return
+    st.dataframe(pd.DataFrame([
+        {"ID": r["id"], "Czas UTC": r["created_at"], "Krok": r["step"],
+         "Typ": r["kind"]} for r in records
+    ]), hide_index=True)
+    by_prediction = {r["id"]: r for r in records}
+    selected = st.selectbox("Szczegóły analizy", list(by_prediction))
+    record = by_prediction[selected]
+    with st.expander("Dane wejściowe"):
+        st.json(record["inputs"])
+    with st.expander("Wynik"):
+        st.json(record["result"])
+
+
 def main():
     sidebar()
     header()
@@ -552,8 +616,8 @@ def main():
         opponent_role_summary()
     recommendations()
     st.divider()
-    tabs = st.tabs(["Plan", "Intencje przeciwnika", "Analiza", "Porównaj picki", "Historia"])
-    for tab, render in zip(tabs, [plan_editor, opponent_panel, analysis_panel, comparison_panel, history_panel]):
+    tabs = st.tabs(["Plan", "Intencje przeciwnika", "Analiza", "Porównaj picki", "Historia", "Baza danych"])
+    for tab, render in zip(tabs, [plan_editor, opponent_panel, analysis_panel, comparison_panel, history_panel, database_history_panel]):
         with tab:
             render()
     st.divider()
